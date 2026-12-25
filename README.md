@@ -1,4 +1,4 @@
-<!-- Texte brut ? Lis START_HERE.txt pour demarrer en 1 minute / Plain text? Read START_HERE.txt for a 1-minute start. -->
+<!-- Texte brut ? Lis README.txt pour demarrer en 1 minute / Plain text? Read README.txt for a 1-minute start. -->
 <p align="center"><img src="docs/social-preview.png" alt="YTCOPIE pipeline" width="100%"></p>
 
 <p align="center">
@@ -42,6 +42,10 @@ Le script fait tout ce qui est automatique, puis **s'arrête et te dit exactemen
 - Un **service de synthèse vocale** au choix (ex. ElevenLabs) pour transformer le `voice.txt` de chaque chapitre en `voice.mp3`
 
 ## Installation (une seule fois)
+
+**Windows, le plus simple :** télécharge le projet et double-clique sur **`Lancer-YTCOPIE.exe`**. Il vérifie que tout est installé (Python, ffmpeg, bibliothèques, navigateur 3D) ; s'il manque quelque chose, il explique quoi et pourquoi, et l'installe **avec ton accord**, puis lance le programme. Windows ou ton antivirus peut avertir (petit programme non signé) : son code est lisible dans `launcher.py`, et tu peux aussi l'éviter avec les commandes ci-dessous.
+
+**Sinon (Windows, macOS, Linux) :**
 
 ```bash
 git clone https://github.com/AnosDevX/ytcopie-pipeline.git
@@ -143,6 +147,11 @@ The script does everything that can be automated, then **stops and tells you exa
 - A **text-to-speech service** of your choice (e.g. ElevenLabs) to turn each chapter's `voice.txt` into `voice.mp3`
 
 ## Install (once)
+
+**Windows, the easy way:** download the project and double-click **`Lancer-YTCOPIE.exe`**. It checks that everything is installed (Python, ffmpeg, libraries, 3D browser); if something is missing it explains what and why, and installs it **with your consent**, then starts the program. Windows or your antivirus may warn you (small unsigned program): its code is readable in `launcher.py`, and you can avoid it with the commands below.
+
+**Otherwise (Windows, macOS, Linux):**
+
 ```bash
 git clone https://github.com/AnosDevX/ytcopie-pipeline.git
 cd ytcopie-pipeline

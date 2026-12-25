@@ -8,3 +8,6 @@ __pycache__/
 *.part
 .vscode/
 .idea/
+build/
+dist/
+*.spec
