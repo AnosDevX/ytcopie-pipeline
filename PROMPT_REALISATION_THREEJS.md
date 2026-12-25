@@ -65,6 +65,16 @@ python render_frames.py --stills 1 5 10 15 20 25 30      # images fixes aux inst
 python render_frames.py --draft --range 0 6              # (optionnel) petit extrait de brouillon pour juger le mouvement
 python assemble.py --sfx-only                             # (optionnel) génère seulement la piste sonore
 ```
+{{#MINIATURE}}
+## MINIATURES (ce kit est celui du DERNIER chapitre : c'est toi qui dessines les 3 miniatures de la vidéo)
+
+Lis `MINIATURE.md` : il donne le titre, le texte EXACT de la miniature, une idée d'image et le format. Dans l'objet renvoyé par `createScene(canvas)`, ajoute une méthode **`renderThumbnail(n)`** (n = 1, 2 ou 3) : elle place la scène dans une composition d'affiche, dessine UNE image fixe (même résolution que la vidéo) puis rend. Le pipeline l'appelle sur le PC de l'utilisateur, juste avant l'assemblage final, avec `python render_frames.py --thumbs` (images dans `out/thumb_1.png` à `thumb_3.png`).
+
+- **3 compositions DIFFÉRENTES** (pas 3 variantes) : par exemple 1 = le sujet principal en gros plan dramatique ; 2 = un avant/après ou une comparaison ; 3 = le détail surprenant ou la question que se pose le spectateur. Tu peux réutiliser les objets et les couleurs de la vidéo, avec un cadrage, une lumière et un décor pensés pour une affiche.
+- **Texte** : exactement celui de `MINIATURE.md`, très gros (hauteur de lettre ≥ 9 % de l'image en vertical, ≥ 14 % en horizontal), blanc et jaune, gros contour sombre, lisible en tout petit. En vertical : texte dans le tiers haut, jamais sur les bords. En horizontal : texte à gauche, sujet à droite.
+- **Aucun** sous-titre, HUD, étiquette de la vidéo ni logo sur les miniatures. Un seul sujet bien lisible, fort contraste, couleurs saturées, rien de coupé, rien de trompeur (la miniature montre ce que la vidéo montre vraiment).
+- Les miniatures ne changent PAS la vidéo : `renderAtTime(t)` reste inchangé. Vérifie les 3 images (`--thumbs`, puis regarde-les) et corrige.
+{{/MINIATURE}}
 Contrôle les images fixes en regardant ce qui compte : aucun écran noir ni erreur WebGL, {{#VIDEO}}fidélité aux images REF, {{/VIDEO}}{{#SUJET}}fidélité au storyboard (chaque beat visible à son instant : contrôle plusieurs `--stills` rapprochés dans un même beat, et vérifie le contour vert, les étiquettes, les flèches et les flux), {{/SUJET}}aucun objet ou texte coupé sur les bords, éléments qui apparaissent dans un ordre logique (pas d'objet qui flotte avant son support), modélisation soignée, labels lisibles, caméra ni trop près ni trop loin. Corrige, puis re-vérifie seulement les instants concernés. Quand `render_frames.py` tourne sans erreur sur ces essais, c'est suffisant : tu n'as aucun `.mp4` à produire.
 
 ## 7. Livraison

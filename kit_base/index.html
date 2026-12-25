@@ -36,6 +36,8 @@
       await pending;
     };
     window.still = async (t) => { api.renderAtTime(t); return canvas.toDataURL('image/png'); };
+    // miniatures : le kit fournit api.renderThumbnail(n), n = 1, 2, 3 (null si absent)
+    window.thumb = async (n) => { if (typeof api.renderThumbnail !== 'function') return null; await api.renderThumbnail(n); return canvas.toDataURL('image/png'); };
   } else {
     const audio = document.getElementById('a'), tc = document.getElementById('tc');
     const loop = () => { api.renderAtTime(audio.currentTime); tc.textContent = audio.currentTime.toFixed(3) + ' s'; requestAnimationFrame(loop); };

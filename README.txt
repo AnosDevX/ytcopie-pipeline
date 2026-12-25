@@ -45,7 +45,8 @@ CE QUE TU FERAS A LA MAIN
     (ElevenLabs, ou autre)
   - donner le packet (.zip) de chaque chapitre a une IA qui sait programmer, pour qu'elle
     cree l'animation 3D (elle te rend un chNN_kit.zip). Elle ne doit PAS faire le rendu :
-    c'est ton PC qui le fait.
+    c'est ton PC qui le fait. Le paquet du DERNIER chapitre contient aussi MINIATURE.md : l'IA
+    y dessine 3 miniatures differentes, que ton PC rend avant la video finale.
 
 
 LES 6 ETAPES
@@ -59,7 +60,7 @@ LES 6 ETAPES
   Etape 3  Voix off : un fichier voice.mp3 par chapitre                         (toi)
   Etape 4  Sous-titres, storyboard cale sur la vraie voix, un packet par chapitre (automatique)
   Etape 5  Kit d'animation 3D : l'IA cree chNN_kit.zip a partir du packet       (toi + IA)
-  Etape 6  Rendu de chaque chapitre puis assemblage de VIDEO_FINALE.mp4         (automatique)
+  Etape 6  Rendu de chaque chapitre, des 3 miniatures, puis assemblage de VIDEO_FINALE.mp4 (automatique)
 
   A chaque arret, un encadre ">>> A TOI DE JOUER <<<" affiche la liste numerotee de ce qu'il
   reste a faire, avec les chemins exacts.
@@ -94,7 +95,8 @@ OU SONT LES FICHIERS
     chapters/chNN/           voice.txt, voice.mp3, subtitles.srt, storyboard.md,
                              chNN_packet.zip (pour l'IA) et chNN_kit.zip (ce que l'IA te rend)
     finals/                  chNN_final.mp4, VIDEO_FINALE.mp4 (le resultat),
-                             PUBLICATION.txt (titre, description, tags a copier sur YouTube)
+                             PUBLICATION.txt (titre, description, tags a copier sur YouTube),
+                             MINIATURE_1.png, _2, _3 (les 3 miniatures au choix)
     source/  _work/          video d'origine et reglages / fichiers temporaires (supprimables)
 
 
@@ -172,7 +174,9 @@ WHAT YOU WILL DO BY HAND
   - make one voice-over per chapter (voice.txt -> voice.mp3) with a text-to-speech tool
     (ElevenLabs, or any other)
   - give each chapter's packet (.zip) to an AI that can code, so it builds the 3D animation
-    (it gives you back a chNN_kit.zip). It must NOT do the rendering: your PC does it.
+    (it gives you back a chNN_kit.zip). It must NOT do the rendering: your PC does it. The LAST
+    chapter's packet also contains MINIATURE.md: the AI draws 3 different thumbnails in it,
+    which your PC renders before the final video.
 
 
 THE 6 STEPS
@@ -186,7 +190,7 @@ THE 6 STEPS
   Step 3  Voice-over: one voice.mp3 per chapter                            (you)
   Step 4  Subtitles, storyboard timed on the real voice, one packet per chapter (automatic)
   Step 5  3D animation kit: the AI builds chNN_kit.zip from the packet     (you + AI)
-  Step 6  Render each chapter, then join them into VIDEO_FINALE.mp4        (automatic)
+  Step 6  Render each chapter and the 3 thumbnails, then join into VIDEO_FINALE.mp4 (automatic)
 
   Each time it stops, a ">>> A TOI DE JOUER <<<" box shows the numbered list of what is left
   to do, with the exact paths. (The on-screen messages are in French.)
@@ -221,7 +225,8 @@ WHERE THE FILES ARE
     chapters/chNN/           voice.txt, voice.mp3, subtitles.srt, storyboard.md,
                              chNN_packet.zip (for the AI) and chNN_kit.zip (what the AI returns)
     finals/                  chNN_final.mp4, VIDEO_FINALE.mp4 (the result),
-                             PUBLICATION.txt (title, description, tags to copy to YouTube)
+                             PUBLICATION.txt (title, description, tags to copy to YouTube),
+                             MINIATURE_1.png, _2, _3 (the 3 thumbnails to choose from)
     source/  _work/          original video and settings / temporary files (can be deleted)
 
 

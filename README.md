@@ -89,7 +89,7 @@ Les projets sont créés dans le dossier `projects/` (modifiable avec la variabl
 2. copie tout le contenu de ce fichier dans une IA, enregistre sa réponse dans le fichier demandé
 3. relance `python pipeline.py`
 
-**L'IA ne doit pas rendre la vidéo** : elle crée seulement le kit. Ton PC fait le rendu (étape 6). Tu trouves aussi `finals/PUBLICATION.txt` (titre, description et tags optimisés pour le clic).
+**L'IA ne doit pas rendre la vidéo** : elle crée seulement le kit. Ton PC fait le rendu (étape 6). Tu trouves aussi `finals/PUBLICATION.txt` (titre, description et tags optimisés pour le clic) et **3 miniatures** (`finals/MINIATURE_1.png` à `MINIATURE_3.png`) : l'IA les dessine dans le kit du **dernier chapitre** (son paquet contient `MINIATURE.md` avec le texte et l'idée), et ton PC les rend juste avant `VIDEO_FINALE.mp4`. Si un kit ne propose pas de miniatures, le script en fabrique 3 automatiquement à partir de la vidéo finale.
 
 ## Ton propre style visuel
 
@@ -102,7 +102,7 @@ YTCP_<nom>/
   A_*.txt                       prompts à coller dans une IA
   traduction.txt / recherche.md / scenario.txt     les réponses de l'IA (tu les enregistres)
   chapters/chNN/                voice.txt, voice.mp3, subtitles.srt, storyboard.md, chNN_packet.zip, chNN_kit.zip
-  finals/                       chNN_final.mp4, VIDEO_FINALE.mp4, PUBLICATION.txt
+  finals/                       chNN_final.mp4, VIDEO_FINALE.mp4, PUBLICATION.txt, MINIATURE_1..3.png
   source/  _work/               vidéo d'origine / réglages, fichiers temporaires (supprimables)
 ```
 
@@ -192,7 +192,7 @@ Each time the script stops it prints a boxed message **"A TOI DE JOUER"** with n
 2. copy that file's whole content into an AI, save its answer as the file it asks for
 3. run `python pipeline.py` again
 
-**The AI must not render the video**: it only builds the kit. Your PC renders it (step 6). The rendered output also contains `finals/PUBLICATION.txt` (title, description, tags optimised for clicks).
+**The AI must not render the video**: it only builds the kit. Your PC renders it (step 6). The output also contains `finals/PUBLICATION.txt` (title, description, tags optimised for clicks) and **3 thumbnails** (`finals/MINIATURE_1.png` to `MINIATURE_3.png`): the AI draws them in the **last chapter's** kit (its packet includes `MINIATURE.md` with the text and the idea), and your PC renders them right before `VIDEO_FINALE.mp4`. If a kit has no thumbnails, the script makes 3 automatically from the final video.
 
 ## Your own visual style
 
@@ -205,7 +205,7 @@ YTCP_<name>/
   A_*.txt                       prompts to paste into an AI
   traduction.txt / recherche.md / scenario.txt     the AI's answers (you save them)
   chapters/chNN/                voice.txt, voice.mp3, subtitles.srt, storyboard.md, chNN_packet.zip, chNN_kit.zip
-  finals/                       chNN_final.mp4, VIDEO_FINALE.mp4, PUBLICATION.txt
+  finals/                       chNN_final.mp4, VIDEO_FINALE.mp4, PUBLICATION.txt, MINIATURE_1..3.png
   source/  _work/               original video / settings, temp files (safe to delete)
 ```
 

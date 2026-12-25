@@ -283,15 +283,67 @@ def check_tools():
 
 # ───────────────────── étape 1 : téléchargement ─────────────────────
 
+def silence_crash_dialogs():
+    """Windows : un programme qui plante (ex. un Deno casse, code 0xC0000005) ouvre une fenetre
+    d'erreur qui BLOQUE tout. On la desactive pour ce programme et ses enfants (yt-dlp, ffmpeg...) :
+    le programme fautif s'arrete en silence et on passe a l'alternative."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)  # critical errors, crash box, open-file box
+        except Exception:
+            pass
+
+
+_JS = None   # (arguments yt-dlp, environnement) calcules une fois
+
+
+def js_setup():
+    """yt-dlp utilise un moteur JavaScript (Node, Deno, Bun) pour lire YouTube. On prend le premier qui
+    FONCTIONNE (Node d'abord) ; un moteur casse est simplement retire du PATH de yt-dlp (rien n'est
+    desinstalle, rien n'est demande). Aucun moteur : yt-dlp continue sans (suffisant pour nos formats)."""
+    global _JS
+    if _JS is None:
+        args, broken = [], []
+        for name in ("node", "bun", "deno"):
+            if not shutil.which(name):
+                continue
+            try:
+                r = subprocess.run([name, "--version"], capture_output=True, text=True, timeout=15)
+                version = re.search(r"(\d+)\.", r.stdout or "")
+                good = r.returncode == 0 and bool(version) and not (name == "node" and int(version.group(1)) < 20)
+            except (OSError, subprocess.SubprocessError):
+                good = False
+            if good:
+                args = ["--js-runtimes", name]
+                break
+            broken.append(name)
+        env = dict(os.environ)
+        if broken:
+            exts = [e.lower() for e in os.environ.get("PATHEXT", ".EXE").split(os.pathsep)] + [""]
+            keep = [d for d in env.get("PATH", "").split(os.pathsep)
+                    if not any((Path(d) / f"{b}{e}").exists() for b in broken for e in exts)]
+            env["PATH"] = os.pathsep.join(keep)
+        _JS = (args, env)
+    return _JS
+
+
 def yt_dlp(*args, capture=False):
-    cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "--encoding", "utf-8", *args]
-    r = subprocess.run(cmd, stdout=subprocess.PIPE if capture else None, text=True, encoding="utf-8")
-    if r.returncode:
-        todo("Le telechargement YouTube a echoue",
-             [("Mets yt-dlp a jour (YouTube change souvent) :", 'pip install -U "yt-dlp[default]"'),
-              "Verifie que le lien est correct et que la video est publique.",
-              "Si le probleme continue, installe aussi Deno (conseille par yt-dlp) : https://deno.com"])
-    return r.stdout
+    """Lance yt-dlp. Si la 1re tentative echoue, une 2e est faite sans moteur JavaScript : on ne
+    s'arrete que si les deux echouent."""
+    js_args, env = js_setup()
+    base = [sys.executable, "-W", "ignore", "-m", "yt_dlp", "--no-playlist", "--no-warnings", "--encoding", "utf-8"]
+    for attempt, extra in enumerate((js_args, []) if js_args else ([],)):
+        r = subprocess.run([*base, *extra, *args], stdout=subprocess.PIPE if capture else None,
+                           text=True, encoding="utf-8", env=env)
+        if r.returncode == 0:
+            return r.stdout
+        if attempt == 0 and js_args:
+            print("\n  Premiere tentative echouee : nouvel essai sans moteur JavaScript...")
+    todo("Le telechargement YouTube a echoue (meme apres un deuxieme essai)",
+         [("Mets yt-dlp a jour (YouTube change souvent) :", 'pip install -U "yt-dlp[default]"'),
+          "Verifie que le lien est correct et que la video est publique (pas privee, pas bloquee dans ton pays)."],
+         note="si le probleme continue, installe Node.js (https://nodejs.org) : yt-dlp s'en sert pour lire YouTube.")
 
 
 def stamp(s):
@@ -455,6 +507,13 @@ def pick_mode(text, mode):
     keep, drop = ("VIDEO", "SUJET") if mode == "video" else ("SUJET", "VIDEO")
     text = re.sub(r"\{\{#%s\}\}\n?.*?\{\{/%s\}\}\n?" % (drop, drop), "", text, flags=re.S)
     return re.sub(r"\{\{[#/]%s\}\}\n?" % keep, "", text)
+
+
+def pick_block(text, name, keep):
+    """Garde (ou retire) le bloc {{#NOM}}…{{/NOM}}."""
+    if keep:
+        return re.sub(r"\{\{[#/]%s\}\}\n?" % name, "", text)
+    return re.sub(r"\{\{#%s\}\}\n?.*?\{\{/%s\}\}\n?" % (name, name), "", text, flags=re.S)
 
 
 def read_prompt(path, **extra):
@@ -917,7 +976,16 @@ def make_zip(folder, target, vertical=False, project_name="", project=None):
     elif spec.exists():
         spec.unlink()
     mode = project_mode(project) if project else "video"
+    last = bool(project) and folder.name == last_chapter_id(project)
+    brief = folder / "MINIATURE.md"
+    if last:
+        text = miniature_brief(project)
+        if not brief.exists() or brief.read_text(encoding="utf-8") != text:
+            brief.write_text(text, encoding="utf-8")
+    elif brief.exists():
+        brief.unlink()
     entries = [(folder / n, n) for n in ("voice.mp3", "voice.txt", "subtitles.srt", "visual_guide.md")]
+    entries += [(brief, brief.name)] if last else []
     entries += [(spec, spec.name)] if vertical else []
     if mode == "sujet":   # pas d'images de référence : storyboard calé sur la voix + bible du projet
         entries += [(folder / "storyboard.md", "storyboard.md"), (project / "bible.md", "bible.md")]
@@ -935,8 +1003,8 @@ def make_zip(folder, target, vertical=False, project_name="", project=None):
     part = target.with_suffix(".part")
     with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as z:
         if REALISATION_FILE.exists():   # l'IA lit ce fichier en premier : rien d'autre à lui écrire
-            z.writestr("00_LIRE_EN_PREMIER.md", pick_mode(REALISATION_FILE.read_text(encoding="utf-8"), mode)
-                       .replace("{cid}", folder.name).replace("{projet}", project_name))
+            z.writestr("00_LIRE_EN_PREMIER.md", pick_block(pick_mode(REALISATION_FILE.read_text(encoding="utf-8"), mode),
+                                                          "MINIATURE", last).replace("{cid}", folder.name).replace("{projet}", project_name))
         for f, arc in entries:
             z.write(f, arc)
     part.replace(target)
@@ -1106,7 +1174,7 @@ def render(project, cid, kit, final, options):
     if voice.exists() and used.exists() and not filecmp.cmp(voice, used, shallow=False):
         raise RuntimeError("la voix du kit diffère de chapters/.../voice.mp3 (kit périmé ?)")
     outputs = list((root / "out").glob("*_final.mp4"))
-    sources = [f for f in root.rglob("*") if f.is_file() and f.name[0] != "." and "vendor" not in f.parts
+    sources = [f for f in root.rglob("*") if f.is_file() and f.name[0] not in ".\\_" and "vendor" not in f.parts
                and "out" not in f.relative_to(root).parts]
     if outputs and sources and max(o.stat().st_mtime for o in outputs) >= max(f.stat().st_mtime for f in sources):
         print("  kit deja rendu et assemble (rien n'a change) : on reutilise sa video")
@@ -1177,6 +1245,7 @@ def step_render(project, chapters, options):
         todo("La video finale n'est pas encore prete", steps,
              note="les chapitres deja rendus sont gardes : seuls ceux qui manquent seront refaits.")
     marker.write_text(HARNESS_VERSION)
+    render_thumbnails(project, chapters)   # miniatures dessinees par l'IA, juste avant la video finale
     files = [finals / f"{cid}_final.mp4" for cid in ids]
     signatures = {f.name: signature(f) for f in files}
     different = [n for n, s in signatures.items() if s != signatures[files[0].name]]
@@ -1187,11 +1256,231 @@ def step_render(project, chapters, options):
                     "-i", str(project / "_work" / "concat_list.txt"),
                     "-c", "copy", "-movflags", "+faststart", str(finals / "VIDEO_FINALE.part.mp4")], check=True)
     (finals / "VIDEO_FINALE.part.mp4").replace(finals / "VIDEO_FINALE.mp4")
+    make_thumbnail(project)
     print(f"\n\n{LINE}\n  TERMINE !  Ta video est prete.\n{LINE}\n")
     print(f"   Video finale :   {finals / 'VIDEO_FINALE.mp4'}")
     if (finals / "PUBLICATION.txt").exists():
         print(f"   Titre, description, tags a copier sur YouTube :   {finals / 'PUBLICATION.txt'}")
+    if (finals / "MINIATURE_1.png").exists():
+        print(f"   Miniatures (3 choix : MINIATURE_1, _2, _3) :     {finals}")
     print(f"\n{LINE}\n")
+
+
+# ───────────────────── miniature ─────────────────────
+
+FONT_CANDIDATES = [
+    r"C:\Windows\Fonts\segoeuib.ttf", r"C:\Windows\Fonts\arialbd.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+]
+
+
+def load_font(size):
+    from PIL import ImageFont
+    for path in FONT_CANDIDATES:
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def thumbnail_text(project):
+    """(texte de miniature, bloc complet) ecrits par l'IA dans PUBLICATION.txt. Le texte = les mots avant '(image : ...)'."""
+    pub = project / "finals" / "PUBLICATION.txt"
+    if not pub.exists():
+        return "", ""
+    text = pub.read_text(encoding="utf-8")
+    m = re.search(r"^MINIATURE\s*\n(.*?)(?=\n\s*\n|\Z)", text, re.S | re.M)
+    block = m.group(1).strip() if m else ""
+    words = re.split(r"\s*[\(\[]", block, maxsplit=1)[0].strip(" \"'«»:-") if block else ""
+    if not words:
+        title = re.search(r"^TITRE\s*\n(.+)", text, re.M)
+        words = " ".join(title.group(1).split()[:4]) if title else ""
+    return words, block
+
+
+def last_chapter_id(project):
+    try:
+        return load_chapters(project)[-1]["id"]
+    except Exception:
+        return None
+
+
+def miniature_brief(project):
+    """MINIATURE.md : donne au dernier kit tout ce qu'il faut pour dessiner les 3 miniatures."""
+    words, block = thumbnail_text(project)
+    pub = project / "finals" / "PUBLICATION.txt"
+    title = ""
+    if pub.exists():
+        m = re.search(r"^TITRE\s*\n(.+)", pub.read_text(encoding="utf-8"), re.M)
+        title = m.group(1).strip() if m else ""
+    idea = re.search(r"[\(\[]\s*(?:image\s*:)?\s*(.*?)[\)\]]?\s*$", block, re.S | re.I)
+    size = "1080x1920 (vertical 9:16)" if vertical_of(project) else "1920x1080 (16:9)"
+    return (
+        "# MINIATURES : a faire dans CE kit (dernier chapitre)\n\n"
+        f"- Titre de la video : {title or '(a deduire du sujet)'}\n"
+        f"- Texte de la miniature, a ecrire EXACTEMENT (accents compris) : {('« ' + words + ' »') if words else '(choisis 2 a 4 mots qui COMPLETENT le titre sans le repeter)'}\n"
+        f"- Idee d'image proposee : {idea.group(1).strip() if idea and idea.group(1).strip() else '(libre : le sujet le plus marquant de la video)'}\n"
+        f"- Format : {size}, meme resolution que la video\n\n"
+        "Fais 3 miniatures DIFFERENTES (3 compositions, pas 3 variantes de la meme) via `api.renderThumbnail(n)`, n = 1, 2, 3 "
+        "(voir 00_LIRE_EN_PREMIER.md, section MINIATURES).\n"
+    ) + "\n"
+
+
+def kit_root(project, cid):
+    work = project / "_work" / cid
+    markers = sorted([*work.rglob("timing.json"), *work.rglob("render_frames.py")], key=lambda p: len(p.parts))
+    return markers[0].parent if markers else None
+
+
+def render_thumbnails(project, chapters):
+    """Rend les 3 miniatures dessinees par l'IA dans le kit du dernier chapitre -> finals/MINIATURE_1..3.png.
+    Retourne True si elles existent. Ne bloque jamais : sans miniatures dans le kit, le secours automatique prend le relais."""
+    cid = chapters[-1]["id"]
+    kit = find_kit(project, cid)
+    outs = [project / "finals" / f"MINIATURE_{n}.png" for n in (1, 2, 3)]
+    auto = project / "finals" / ".miniature_auto"
+    if kit and all(o.exists() for o in outs) and not auto.exists() and min(o.stat().st_mtime for o in outs) >= kit.stat().st_mtime:
+        return True
+    try:
+        root = kit_root(project, cid)
+        if not kit or not root:
+            return False
+        print("\n--- Miniatures (dessinees par l'IA dans le kit du dernier chapitre) ---", flush=True)
+        page = (root / "index.html").read_text(encoding="utf-8")
+        if "window.thumb" not in page:
+            m = re.search(r"^.*window\.still\s*=.*$", page, re.M)
+            if not m:
+                print("  (kit sans mode rendu : miniatures automatiques)")
+                return False
+            page = page[:m.end()] + ("\n    window.thumb = async (n) => { if (typeof api.renderThumbnail !== 'function') return null; "
+                                     "await api.renderThumbnail(n); return canvas.toDataURL('image/png'); };") + page[m.end():]
+        (root / "_thumb.html").write_text(page, encoding="utf-8")
+        shutil.copy2(KIT_BASE / "render_frames.py", root / "_thumbs_render.py")
+        for n in (1, 2, 3):
+            (root / "out" / f"thumb_{n}.png").unlink(missing_ok=True)
+        r = subprocess.run([sys.executable, "_thumbs_render.py", "--thumbs"], cwd=root, timeout=900)
+        made = [root / "out" / f"thumb_{n}.png" for n in (1, 2, 3) if (root / "out" / f"thumb_{n}.png").exists()]
+        if r.returncode or not made:
+            print("  Ce kit ne propose pas de miniatures : on utilise la methode automatique.")
+            return False
+        for n, src in enumerate(made, 1):
+            shutil.copy2(src, project / "finals" / f"MINIATURE_{n}.png")
+        auto.unlink(missing_ok=True)
+        print(f"  {len(made)} miniature(s) creee(s) dans {project / 'finals'}")
+        return True
+    except Exception as e:  # noqa: BLE001 - jamais bloquant
+        print(f"  (miniatures du kit non creees : {e})")
+        return False
+
+
+def split_lines(words):
+    """Coupe le texte en 2 lignes equilibrees (ou 1 si c'est tres court)."""
+    w = words.split()
+    if len(w) <= 1 or len(words) <= 9:
+        return [words]
+    best = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))))
+    return [" ".join(w[:best]), " ".join(w[best:])]
+
+
+def compose_thumbnail(img, words, vertical):
+    from PIL import ImageDraw
+    img = img.convert("RGB")
+    if not vertical:
+        img = img.resize((1280, 720))
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    lines = split_lines(words.upper() if not vertical else words) if words else []
+    if not lines:
+        return img
+    max_w = W * (0.88 if vertical else 0.56)
+    size = int(H * (0.1 if vertical else 0.2))
+    while size > 20:
+        font = load_font(size)
+        if all(d.textlength(l, font=font) <= max_w for l in lines):
+            break
+        size -= 4
+    stroke = max(4, int(size * 0.13))
+    y = int(H * (0.07 if vertical else 0.1))
+    for i, line in enumerate(lines):
+        w = d.textlength(line, font=font)
+        x = (W - w) / 2 if vertical else W * 0.04
+        color = (255, 255, 255) if i == 0 else (255, 205, 40)
+        d.text((x, y), line, font=font, fill=color, stroke_width=stroke, stroke_fill=(14, 20, 40))
+        y += int(size * 1.12)
+    return img
+
+
+def score_frames(folder):
+    """Note chaque image : couleurs vives et nettes, sans gros texte blanc (sous-titres/titres) en haut ni en bas."""
+    import numpy as np
+    from PIL import Image
+    scored = []
+    for f in sorted(folder.glob("c_*.jpg")):
+        img = Image.open(f).convert("RGB")
+        a = np.asarray(img, dtype=np.float32)
+        h = a.shape[0]
+        sat = float(np.asarray(img.convert("HSV"))[..., 1].mean()) / 255
+        value = float(a.max(axis=2).mean()) / 255
+        edge = float(np.abs(np.diff(a.mean(axis=2), axis=1)).mean())
+        white = (a.min(axis=2) > 238)
+        overlay = float(white[: int(h * 0.22)].mean() + white[int(h * 0.7):].mean())
+        score = 0.7 * sat + 0.3 * min(edge / 12, 1) - 6 * overlay - (0.6 if value < 0.3 else 0)
+        scored.append((score, float(f.stem.split("_")[1]) / 1000))
+    return sorted(scored, reverse=True)
+
+
+def make_thumbnail(project):
+    """finals/MINIATURE.png (+ _2, _3) : meilleures images de la video finale + texte de miniature.
+    Ne bloque jamais le script : en cas de probleme, on passe."""
+    try:
+        from PIL import Image
+        video = project / "finals" / "VIDEO_FINALE.mp4"
+        out = project / "finals" / "MINIATURE_1.png"
+        auto = project / "finals" / ".miniature_auto"
+        if not video.exists() or (out.exists() and not auto.exists()) or (out.exists() and out.stat().st_mtime >= video.stat().st_mtime):
+            return
+        duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                         str(video)], capture_output=True, text=True, check=True).stdout)
+        work = project / "_work" / "thumb"
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True)
+        rate = min(1.0, 200 / duration)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf", f"fps={rate:.4f},scale=360:-2",
+                        "-q:v", "4", "-start_number", "0", str(work / "tmp_%05d.jpg")], check=True)
+        for f in work.glob("tmp_*.jpg"):   # nom = instant en millisecondes
+            f.rename(work / f"c_{int(int(f.stem.split('_')[1]) / rate * 1000):08d}.jpg")
+        picks = []
+        for score, t in score_frames(work):
+            if 1.5 <= t <= duration - 1.5 and all(abs(t - u) >= 6 for u in picks):
+                picks.append(t)
+            if len(picks) == 3:
+                break
+        if not picks:
+            return
+        words, block = thumbnail_text(project)
+        vertical = vertical_of(project)
+        for i, t in enumerate(picks, 1):
+            raw = work / f"best_{i}.png"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1", str(raw)], check=True)
+            name = f"MINIATURE_{i}.png"
+            compose_thumbnail(Image.open(raw), words, vertical).save(project / "finals" / name)
+        idea = re.search(r"[\(\[]\s*(?:image\s*:)?\s*(.*?)[\)\]]?\s*$", block, re.S | re.I)
+        size = "1080x1920 (9:16)" if vertical else "1280x720 (16:9)"
+        (project / "finals" / "MINIATURE_IA.txt").write_text(
+            f"PROMPT POUR UN GENERATEUR D'IMAGES (facultatif : pour une miniature plus travaillee)\n\n"
+            f"Miniature YouTube {size}, illustration 3D cartoon tres soignee aux contours encres, couleurs vives et saturees, "
+            f"objets detailles (vis, chanfreins, cables), grand contraste, un seul sujet bien lisible.\n"
+            + (f"Texte en gros, lettres blanches et jaunes avec un epais contour sombre : \u00ab {words} \u00bb (orthographe exacte).\n" if words else "")
+            + (f"Idee de l'image : {idea.group(1).strip()}\n" if idea and idea.group(1).strip() else "")
+            + "Pas de logo, pas de filigrane, pas d'autre texte.\n", encoding="utf-8")
+        auto.write_text("miniatures automatiques (le kit n'en proposait pas)", encoding="utf-8")
+        print(f"\n  Miniatures automatiques : {project / 'finals'}  (MINIATURE_1 a {len(picks)}, et MINIATURE_IA.txt)")
+    except Exception as e:  # noqa: BLE001 - la miniature est un bonus : jamais bloquante
+        print(f"\n  (miniature non creee : {e})")
 
 
 # ───────────────────── main ─────────────────────
@@ -1205,6 +1494,7 @@ def main():
         return
     if "--check" in args or "--doctor" in args:
         doctor()
+    silence_crash_dialogs()
     check_tools()
     require("faster_whisper", "numpy", "playwright")
     BASE.mkdir(parents=True, exist_ok=True)

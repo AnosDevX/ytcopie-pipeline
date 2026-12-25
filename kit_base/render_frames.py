@@ -113,6 +113,7 @@ async def main():
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--range", nargs=2, type=float, metavar=("DEBUT", "FIN"), help="extrait en secondes")
     ap.add_argument("--stills", nargs="+", type=float)
+    ap.add_argument("--thumbs", action="store_true", help="les 3 miniatures (api.renderThumbnail) -> out/thumb_N.png")
     args = ap.parse_args()
 
     if not shutil.which("ffmpeg"):
@@ -124,12 +125,29 @@ async def main():
 
     server = Server(("127.0.0.1", 0), partial(Handler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_port}/index.html?render=1&q={args.quality}"
+    page_name = "_thumb.html" if args.thumbs and (ROOT / "_thumb.html").exists() else "index.html"
+    url = f"http://127.0.0.1:{server.server_port}/{page_name}?render=1&q={args.quality}"
     duration = json.loads((ROOT / "timing.json").read_text())["duration"]
     size = (960, 540) if args.draft else (1920, 1080)
     OUT.mkdir(exist_ok=True)
 
     async with async_playwright() as pw:
+        if args.thumbs:
+            browser, page = await open_page(pw, url, args.headed)
+            made = 0
+            for n in (1, 2, 3):
+                data = await page.evaluate("n => window.thumb ? window.thumb(n) : null", n)
+                if not data:
+                    break
+                p = OUT / f"thumb_{n}.png"
+                p.write_bytes(base64.b64decode(data.split(",", 1)[1]))
+                print(p)
+                made += 1
+            await browser.close()
+            if not made:
+                raise SystemExit("Ce kit ne fournit pas renderThumbnail(n).")
+            return
+
         if args.stills:
             browser, page = await open_page(pw, url, args.headed)
             for t in args.stills:
