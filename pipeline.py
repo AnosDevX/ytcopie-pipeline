@@ -463,7 +463,7 @@ def cut_meta(project, raw, name):
 
 def sync_translation(project):
     """traduction.txt (réponse de l'IA) -> chapters.json + chapters/<id>/voice.txt."""
-    src = project / "traduction.txt"
+    src = answer_file(project, "traduction")
     if not src.exists():
         return
     raw = cut_meta(project, src.read_text(encoding="utf-8-sig").replace("```", ""), "traduction.txt")
@@ -661,8 +661,9 @@ def need_translation(project):
     todo("Etape 2 - La traduction en francais",
          [("Ouvre ce fichier et copie TOUT son contenu :", out),
           "Colle-le dans une IA (Claude, ChatGPT, Gemini...).",
-          ("Enregistre sa reponse (le bloc de texte) dans ce fichier :", project / "traduction.txt")],
-         note="relis la traduction avant de continuer : le prompt demande de retirer sponsors, nom de chaine et appels a s'abonner.")
+          ("L'IA doit te rendre un FICHIER traduction.txt : telecharge-le et mets-le dans ce dossier :", project)],
+         note="si l'IA a repondu dans le chat, copie sa reponse dans un fichier traduction.txt au meme endroit. "
+              "Relis la traduction avant de continuer : le prompt demande de retirer sponsors, nom de chaine et appels a s'abonner.")
 
 
 # ───────────────────── étape 4 : préparation des chapitres ─────────────────────

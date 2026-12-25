@@ -69,8 +69,8 @@ LES 6 ETAPES
 DETAIL DES ACTIONS MANUELLES
 ----------------------------
   Mode A (lien YouTube)
-    - il cree A_traduire.txt : copie TOUT son contenu dans une IA, puis enregistre la reponse
-      dans traduction.txt (meme dossier). Relis la traduction avant de continuer.
+    - il cree A_traduire.txt : copie TOUT son contenu dans une IA ; elle te rend un
+      fichier traduction.txt, a mettre dans le dossier du projet. Relis la traduction avant de continuer.
   Mode B (sujet)
     - il cree A_rechercher.txt : copie TOUT dans une IA AVEC RECHERCHE WEB ACTIVEE ; l'IA te
       rend un fichier recherche.md, a mettre dans le dossier du projet.
@@ -199,8 +199,8 @@ THE 6 STEPS
 DETAIL OF THE MANUAL ACTIONS
 ----------------------------
   Mode A (YouTube link)
-    - it creates A_traduire.txt: copy ALL its content into an AI, then save the answer in
-      traduction.txt (same folder). Re-read the translation before going on.
+    - it creates A_traduire.txt: copy ALL its content into an AI; it gives you a file
+      traduction.txt, to put in the project folder. Re-read the translation before going on.
   Mode B (topic)
     - it creates A_rechercher.txt: copy ALL of it into an AI WITH WEB SEARCH ON; the AI gives
       you a file recherche.md, to put in the project folder.

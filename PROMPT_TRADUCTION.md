@@ -21,7 +21,10 @@ Remplace une intro ou une outro de chaîne par une accroche ou une conclusion ne
 - début et fin = secondes dans la VIDÉO SOURCE (d'après l'horodatage de la transcription), pour que je retrouve les bonnes images de référence.
 
 ## 4. FORMAT DE SORTIE (strict)
-Réponds avec UN SEUL bloc de code contenant uniquement des marqueurs et du texte (les chapitres, puis le bloc [[META]] du §5), rien d'autre (ni introduction, ni commentaire) :
+**LIVRAISON : un FICHIER, pas un message.** Crée le résultat comme **fichier téléchargeable nommé `traduction.txt`** (utilise ton outil de création de fichier, de document ou d'artefact, pour que je puisse le télécharger directement). Ne colle PAS le texte dans le chat : ta réponse dans le chat tient en une ou deux phrases (« voici traduction.txt », nombre de chapitres).
+Seulement si tu ne peux vraiment pas créer de fichier : mets **tout** le résultat dans **un seul bloc de code**, sans aucun texte avant ni après (sauf une phrase avant le bloc disant que tu n'as pas pu créer de fichier), pour que je le copie en un clic.
+
+Le fichier contient uniquement des marqueurs et du texte (les chapitres, puis le bloc [[META]] du §5), rien d'autre (ni introduction, ni commentaire) :
 
 [[ch01 | Titre court du chapitre | 0 | 53.0]]
 Texte de la voix-off du chapitre 1…
@@ -31,7 +34,7 @@ Texte de la voix-off du chapitre 2…
 
 Le marqueur tient sur une ligne : [[id | titre | début_en_secondes | fin_en_secondes]]. Pas de « | » ni de « [[ » dans le titre ni dans le texte.
 
-## 5. Titre, description, tags, miniature (OBLIGATOIRE, à la fin de ta réponse, dans le même bloc de code)
+## 5. Titre, description, tags, miniature (OBLIGATOIRE, à la fin du fichier `traduction.txt`)
 {{META}}
 
 Règles générales : rien de trompeur, aucun nom de chaîne ou de présentateur d'origine, aucune mention de sponsor.
