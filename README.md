@@ -1,10 +1,28 @@
-# YTCOPIE pipeline
+<h1 align="center">YTCOPIE pipeline</h1>
 
-**English** · [Français](#français)
+<p align="center"><b>One script. A YouTube video or just a topic → a 3D-animated video, dubbed in French.</b><br>
+<sub>Un seul script. Une vidéo YouTube ou un simple sujet → une vidéo animée en 3D, doublée en français.</sub></p>
+
+<p align="center">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
+  <img alt="python" src="https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white">
+  <img alt="ffmpeg" src="https://img.shields.io/badge/ffmpeg-required-007808?logo=ffmpeg&logoColor=white">
+  <img alt="three.js" src="https://img.shields.io/badge/Three.js-3D-black?logo=threedotjs">
+  <img alt="shorts" src="https://img.shields.io/badge/9%3A16-Shorts%20ready-red">
+</p>
 
 <p align="center"><img src="docs/demo.gif" alt="Example video made with the pipeline" width="270"></p>
-<p align="center"><em>An example made entirely with this pipeline: AI script, voice-over, 3D animation built by an AI, rendered on your PC.</em></p>
+<p align="center"><em>Made entirely with this pipeline: AI script, voice-over, 3D animation built by an AI, rendered on your PC.<br>Fait entièrement avec ce pipeline : script par IA, voix off, animation 3D créée par une IA, rendue sur ton PC.</em></p>
 
+<p align="center"><a href="#install-once">Install</a> · <a href="#use">Use</a> · <a href="#the-steps">Steps</a> · <a href="#français">Français</a></p>
+
+### Why / Pourquoi
+
+- **Zero video editing**: the script handles download, subtitles, rendering and final assembly. / **Aucun montage** : téléchargement, sous-titres, rendu et assemblage sont automatiques.
+- **Guided**: it stops and tells you exactly what to do next, then resumes. / **Guidé** : il s'arrête, te dit quoi faire, puis reprend.
+- **Two modes**: redo a YouTube video, or create one from a topic (verified research → script → storyboard). / **Deux modes** : refaire une vidéo YouTube ou créer une vidéo à partir d'un sujet.
+
+---
 
 Turn a YouTube video, or just a **topic**, into a **3D-animated video dubbed in French** (vertical Shorts 9:16 or horizontal 16:9) with one script: `pipeline.py`.
 
@@ -21,9 +39,10 @@ The script does everything that can be automated, then **stops and tells you exa
 - A **text-to-speech service** of your choice (e.g. ElevenLabs) to turn each chapter's `voice.txt` into `voice.mp3`
 
 ## Install (once)
+<a id="install-once"></a>
 
 ```bash
-git clone https://github.com/<your-name>/ytcopie-pipeline.git
+git clone https://github.com/AnosDevX/ytcopie-pipeline.git
 cd ytcopie-pipeline
 pip install -r requirements.txt
 playwright install chromium
@@ -34,6 +53,7 @@ Install ffmpeg: `winget install ffmpeg` (Windows) · `brew install ffmpeg` (macO
 `--check` tells you what is missing and how to fix it.
 
 ## Use
+<a id="use"></a>
 
 ```bash
 python pipeline.py
@@ -48,6 +68,7 @@ It asks what you want to do:
 Projects are created in the `projects/` folder (change with the `YTCP_PROJECTS` environment variable). Faster rendering with an NVIDIA GPU: `python pipeline.py --workers 6 --encoder nvenc`.
 
 ## The steps
+<a id="the-steps"></a>
 
 | # | Step | Who |
 |---|------|-----|
@@ -98,9 +119,6 @@ Only redo content you have the right to reuse, and respect the original creator'
 
 # Français
 
-<p align="center"><img src="docs/demo.gif" alt="Exemple de vidéo faite avec le pipeline" width="270"></p>
-<p align="center"><em>Un exemple fait entièrement avec ce pipeline : script par IA, voix off, animation 3D créée par une IA, rendue sur ton PC.</em></p>
-
 Transforme une vidéo YouTube, ou simplement un **sujet**, en **vidéo animée en 3D doublée en français** (Short vertical 9:16 ou horizontal 16:9), avec un seul script : `pipeline.py`.
 
 Le script fait tout ce qui est automatique, puis **s'arrête et te dit exactement quoi faire** (coller un prompt dans une IA, enregistrer un fichier…). Tu relances la même commande : il reprend là où il s'est arrêté. Rien n'est refait inutilement.
@@ -116,7 +134,7 @@ Le script fait tout ce qui est automatique, puis **s'arrête et te dit exactemen
 ## Installation (une seule fois)
 
 ```bash
-git clone https://github.com/<ton-nom>/ytcopie-pipeline.git
+git clone https://github.com/AnosDevX/ytcopie-pipeline.git
 cd ytcopie-pipeline
 pip install -r requirements.txt
 playwright install chromium
