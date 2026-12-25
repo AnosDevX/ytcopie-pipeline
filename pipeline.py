@@ -27,8 +27,12 @@ Project folder (kept minimal), inside  projects/  (or the folder set in YTCP_PRO
     source/           original video / project settings
     _work/            unpacked kits and temp files (disposable)
 """
-import difflib, filecmp, importlib.util, json, os, re, shutil, subprocess, sys, time, unicodedata, zipfile
+import difflib, filecmp, importlib.util, io, json, os, re, shutil, subprocess, sys, time, unicodedata, warnings, zipfile
 from pathlib import Path
+
+warnings.filterwarnings("ignore")                       # pas d'avertissements techniques a l'ecran
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 HERE = Path(__file__).resolve().parent
 BASE = Path(os.environ.get("YTCP_PROJECTS") or HERE / "projects")   # where the YTCP_* projects live
@@ -351,17 +355,38 @@ def yt_dlp(*args, capture=False):
     """Lance yt-dlp. Si la 1re tentative echoue, une 2e est faite sans moteur JavaScript : on ne
     s'arrete que si les deux echouent."""
     js_args, env = js_setup()
-    base = [sys.executable, "-W", "ignore", "-m", "yt_dlp", "--no-playlist", "--no-warnings", "--encoding", "utf-8"]
-    for attempt, extra in enumerate((js_args, []) if js_args else ([],)):
-        r = subprocess.run([*base, *extra, *args], stdout=subprocess.PIPE if capture else None,
-                           text=True, encoding="utf-8", env=env)
+    # --quiet : on ne garde que la ligne de progression ; les avertissements inoffensifs sont filtres
+    base = [sys.executable, "-W", "ignore", "-m", "yt_dlp", "--no-playlist", "--quiet", "--no-warnings", "--color", "never",
+            "--progress", "--progress-template",
+            "download:  Telechargement : %(progress._percent_str)s   %(progress._speed_str)s   reste %(progress._eta_str)s",
+            "--encoding", "utf-8"]
+    errors = ""
+    plans = [js_args, []] if js_args else [[]]
+    blocked_wait = 0
+    i = 0
+    while i < len(plans):
+        r = subprocess.run([*base, *plans[i], *args], stdout=subprocess.PIPE if capture else None,
+                           stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env=env)
         if r.returncode == 0:
+            print()
             return r.stdout
-        if attempt == 0 and js_args:
-            print("\n  Premiere tentative echouee : nouvel essai sans moteur JavaScript...")
-    todo("Le telechargement YouTube a echoue (meme apres un deuxieme essai)",
-         [("Mets yt-dlp a jour (YouTube change souvent) :", 'pip install -U "yt-dlp[default]"'),
-          "Verifie que le lien est correct et que la video est publique (pas privee, pas bloquee dans ton pays)."],
+        errors = "\n".join(l for l in (r.stderr or "").splitlines()
+                           if l.strip() and not l.startswith(("Deprecated Feature", "WARNING")))
+        i += 1
+        if i < len(plans):
+            print("\n  Premiere tentative echouee : nouvel essai avec une autre configuration...")
+        elif blocked_wait < 2 and re.search(r"HTTP Error (403|429)|Too Many Requests|rate", errors, re.I):
+            blocked_wait += 1   # YouTube limite temporairement : on patiente, puis on reessaie tout seul
+            print(f"\n  YouTube ralentit les telechargements pour le moment. Pause de 25 secondes, puis nouvel essai ({blocked_wait}/2)...")
+            time.sleep(25)
+            plans += [js_args, []] if js_args else [[]]
+    if errors:
+        print("\n  Message de yt-dlp :\n    " + errors.replace("\n", "\n    ")[:1500])
+    blocked = bool(re.search(r"HTTP Error (403|429)|Too Many Requests", errors, re.I))
+    todo("Le telechargement YouTube a echoue" + (" : YouTube bloque temporairement" if blocked else " (meme apres plusieurs essais)"),
+         (["Attends quelques minutes (YouTube limite les telechargements trop rapproches), puis appuie sur ENTREE."] if blocked else [])
+         + [("Mets yt-dlp a jour (YouTube change souvent) :", 'pip install -U "yt-dlp[default]"'),
+            "Verifie que le lien est correct et que la video est publique (pas privee, pas bloquee dans ton pays)."],
          note="si le probleme continue, installe Node.js (https://nodejs.org) : yt-dlp s'en sert pour lire YouTube.")
 
 
@@ -397,7 +422,7 @@ def step_download(url):
     project = BASE / f"YTCP_{clean_title(title)}"
     for sub in ("source", "chapters", "finals", "_work"):
         (project / sub).mkdir(parents=True, exist_ok=True)
-    print("Projet :", project)
+    print(f"\n  Projet :  {project.name}")
     (project / "source" / "video_info.txt").write_text(
         f"TITLE={title}\nCHANNEL={channel}\nURL={url}\nVERTICAL={int(vertical)}\n", encoding="utf-8")
     ensure_source(project)
@@ -1170,6 +1195,32 @@ def check_vertical_scene(root):
                        "des plans seraient coupés. Refais le kit en vertical (packet.zip contient FORMAT_VERTICAL.md).")
 
 
+# lignes des kits qui n'ont pas d'interet pour l'utilisateur (le pipeline fait lui-meme l'etape suivante)
+NOISE = ("Étape suivante", "Etape suivante", "SFX :", "Deprecated Feature")
+
+
+def run_filtered(cmd, cwd):
+    """Lance un script de kit en direct (la progression reste visible) mais sans les lignes inutiles."""
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
+    proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
+    stream = io.TextIOWrapper(proc.stdout, encoding="utf-8", errors="replace", newline="")
+    buf = ""
+    while True:
+        ch = stream.read(1)
+        if ch:
+            buf += ch
+        if (ch in ("\r", "\n") and buf) or (not ch and buf):
+            if not any(n in buf for n in NOISE):
+                sys.stdout.write(buf)
+                sys.stdout.flush()
+            buf = ""
+        if not ch:
+            break
+    code = proc.wait()
+    if code:
+        raise subprocess.CalledProcessError(code, cmd)
+
+
 def render(project, cid, kit, final, options):
     work = project / "_work" / cid
     stamp_file = work / ".kit"
@@ -1202,8 +1253,10 @@ def render(project, cid, kit, final, options):
         for old in outputs:
             old.unlink()
         # le kit réutilise ses segments déjà calculés (--fresh pour tout refaire)
-        subprocess.run([sys.executable, "render_frames.py", *options], cwd=root, check=True)
-        subprocess.run([sys.executable, "assemble.py"], cwd=root, check=True)
+        print("  Calcul des images de l'animation (c'est l'etape la plus longue)...", flush=True)
+        run_filtered([sys.executable, "render_frames.py", *options], root)
+        print("\n  Assemblage de la voix, des sons et de la video...", flush=True)
+        run_filtered([sys.executable, "assemble.py"], root)
         outputs = list((root / "out").glob("*_final.mp4"))
     if not outputs:
         raise RuntimeError("aucun *_final.mp4 produit")
