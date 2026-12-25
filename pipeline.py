@@ -694,7 +694,8 @@ def need_translation(project):
         raise SystemExit(f"Prompt introuvable : {PROMPT_FILE}")
     info = video_info(project)
     transcript = (project / "source" / "transcript_en.txt").read_text(encoding="utf-8")
-    header = (f"Vidéo d'origine : « {info.get('TITLE', '?')} »\n"
+    header = (f"Vidéo d'origine : « {info.get('TITLE', '?')} » (à titre d'information : ne reprends NI ce titre NI son angle pour ton propre titre, "
+              f"pars de ton script)\n"
               f"Nom de la chaîne d'origine à effacer de partout : « {info.get('CHANNEL') or '(inconnu)'} »\n"
               + ("Format : SHORT vertical (moins d'une minute) : 1 à 3 chapitres courts.\n" if info.get("VERTICAL") == "1" else "")
               + "\n")
@@ -1022,15 +1023,14 @@ def make_zip(folder, target, vertical=False, project_name="", project=None):
         spec.unlink()
     mode = project_mode(project) if project else "video"
     last = bool(project) and folder.name == last_chapter_id(project)
-    brief = folder / "MINIATURE.md"
-    if last:
-        text = miniature_brief(project)
-        if not brief.exists() or brief.read_text(encoding="utf-8") != text:
-            brief.write_text(text, encoding="utf-8")
-    elif brief.exists():
-        brief.unlink()
+    brief, script_all = folder / "MINIATURE.md", folder / "script_complet.txt"
+    for f, text in ((brief, miniature_brief(project) if last else None), (script_all, full_script(project) if last else None)):
+        if text is None:
+            f.unlink(missing_ok=True)
+        elif not f.exists() or f.read_text(encoding="utf-8") != text:
+            f.write_text(text, encoding="utf-8")
     entries = [(folder / n, n) for n in ("voice.mp3", "voice.txt", "subtitles.srt", "visual_guide.md")]
-    entries += [(brief, brief.name)] if last else []
+    entries += [(brief, brief.name), (script_all, script_all.name)] if last else []
     entries += [(spec, spec.name)] if vertical else []
     if mode == "sujet":   # pas d'images de référence : storyboard calé sur la voix + bible du projet
         entries += [(folder / "storyboard.md", "storyboard.md"), (project / "bible.md", "bible.md")]
@@ -1382,8 +1382,18 @@ def last_chapter_id(project):
         return None
 
 
+def full_script(project):
+    """Le texte de voix de tous les chapitres, dans l'ordre : l'IA du dernier kit s'en sert pour choisir sa miniature."""
+    parts = []
+    for c in load_chapters(project):
+        f = project / "chapters" / c["id"] / "voice.txt"
+        if f.exists():
+            parts.append(f"=== {c['id']} : {c.get('title', '')} ===\n{f.read_text(encoding='utf-8').strip()}\n")
+    return "\n".join(parts)
+
+
 def miniature_brief(project):
-    """MINIATURE.md : donne au dernier kit tout ce qu'il faut pour dessiner les 3 miniatures."""
+    """MINIATURE.md : consignes pour que l'IA du dernier kit dessine les 3 miniatures (sujet, format, propositions de depart)."""
     words, block = thumbnail_text(project)
     pub = project / "finals" / "PUBLICATION.txt"
     title = ""
@@ -1392,15 +1402,23 @@ def miniature_brief(project):
         title = m.group(1).strip() if m else ""
     idea = re.search(r"[\(\[]\s*(?:image\s*:)?\s*(.*?)[\)\]]?\s*$", block, re.S | re.I)
     size = "1080x1920 (vertical 9:16)" if vertical_of(project) else "1920x1080 (16:9)"
+    start = ""
+    if title or words:
+        start = ("\n## Propositions de depart (tu peux les ignorer si tu as mieux)\n\n"
+                 f"- Titre prevu de la video : {title or '(aucun)'}\n"
+                 f"- Texte de miniature prevu : {('« ' + words + ' »') if words else '(aucun)'}\n"
+                 f"- Idee d'image prevue : {idea.group(1).strip() if idea and idea.group(1).strip() else '(aucune)'}\n"
+                 "\nCe sont des suggestions faites avant la realisation, pas des obligations.\n")
     return (
         "# MINIATURES : a faire dans CE kit (dernier chapitre)\n\n"
-        f"- Titre de la video : {title or '(a deduire du sujet)'}\n"
-        f"- Texte de la miniature, a ecrire EXACTEMENT (accents compris) : {('« ' + words + ' »') if words else '(choisis 2 a 4 mots qui COMPLETENT le titre sans le repeter)'}\n"
-        f"- Idee d'image proposee : {idea.group(1).strip() if idea and idea.group(1).strip() else '(libre : le sujet le plus marquant de la video)'}\n"
-        f"- Format : {size}, meme resolution que la video\n\n"
-        "Fais 3 miniatures DIFFERENTES (3 compositions, pas 3 variantes de la meme) via `api.renderThumbnail(n)`, n = 1, 2, 3 "
-        "(voir 00_LIRE_EN_PREMIER.md, section MINIATURES).\n"
-    ) + "\n"
+        "Lis `script_complet.txt` (le script de TOUTE la video) puis choisis toi-meme les 3 meilleures miniatures possibles pour ce sujet : "
+        "concept, composition, objets et texte (2 a 4 mots qui completent le titre, sans le repeter ni le contredire). "
+        "Tu n'as pas a reprendre une image de la video : une miniature est une affiche pensee pour donner envie de cliquer.\n\n"
+        f"- Format : {size}, meme resolution que la video\n"
+        "- 3 miniatures DIFFERENTES (3 idees, pas 3 variantes) via `api.renderThumbnail(n)`, n = 1, 2, 3 "
+        "(voir 00_LIRE_EN_PREMIER.md, section MINIATURES)\n"
+        + start
+    )
 
 
 def kit_root(project, cid):

@@ -66,14 +66,22 @@ python render_frames.py --draft --range 0 6              # (optionnel) petit ext
 python assemble.py --sfx-only                             # (optionnel) génère seulement la piste sonore
 ```
 {{#MINIATURE}}
-## MINIATURES (ce kit est celui du DERNIER chapitre : c'est toi qui dessines les 3 miniatures de la vidéo)
+## MINIATURES (ce kit est celui du DERNIER chapitre : c'est toi qui crées les 3 miniatures de la vidéo)
 
-Lis `MINIATURE.md` : il donne le titre, le texte EXACT de la miniature, une idée d'image et le format. Dans l'objet renvoyé par `createScene(canvas)`, ajoute une méthode **`renderThumbnail(n)`** (n = 1, 2 ou 3) : elle place la scène dans une composition d'affiche, dessine UNE image fixe (même résolution que la vidéo) puis rend. Le pipeline l'appelle sur le PC de l'utilisateur, juste avant l'assemblage final, avec `python render_frames.py --thumbs` (images dans `out/thumb_1.png` à `thumb_3.png`).
+Lis `MINIATURE.md` et `script_complet.txt` (le script de TOUTE la vidéo). **Tu es libre** : choisis toi-même, d'après le script, les 3 meilleures miniatures possibles pour ce sujet : concept, objets, composition et texte (2 à 4 mots qui complètent le titre sans le répéter ni le contredire). Les propositions de `MINIATURE.md` ne sont que des suggestions. Tu n'as pas à reprendre une image de la vidéo : une miniature est une **affiche** pensée pour donner envie de cliquer.
 
-- **3 compositions DIFFÉRENTES** (pas 3 variantes) : par exemple 1 = le sujet principal en gros plan dramatique ; 2 = un avant/après ou une comparaison ; 3 = le détail surprenant ou la question que se pose le spectateur. Tu peux réutiliser les objets et les couleurs de la vidéo, avec un cadrage, une lumière et un décor pensés pour une affiche.
-- **Texte** : exactement celui de `MINIATURE.md`, très gros (hauteur de lettre ≥ 9 % de l'image en vertical, ≥ 14 % en horizontal), blanc et jaune, gros contour sombre, lisible en tout petit. En vertical : texte dans le tiers haut, jamais sur les bords. En horizontal : texte à gauche, sujet à droite.
-- **Aucun** sous-titre, HUD, étiquette de la vidéo ni logo sur les miniatures. Un seul sujet bien lisible, fort contraste, couleurs saturées, rien de coupé, rien de trompeur (la miniature montre ce que la vidéo montre vraiment).
-- Les miniatures ne changent PAS la vidéo : `renderAtTime(t)` reste inchangé. Vérifie les 3 images (`--thumbs`, puis regarde-les) et corrige.
+Dans l'objet renvoyé par `createScene(canvas)`, ajoute une méthode **`renderThumbnail(n)`** (n = 1, 2 ou 3) : elle construit ou règle une scène d'affiche, rend UNE image fixe (même résolution que la vidéo) et la laisse dans le canvas. Le pipeline l'appelle sur le PC de l'utilisateur, juste avant l'assemblage final, avec `python render_frames.py --thumbs` (images dans `out/thumb_1.png` à `thumb_3.png`). Les miniatures ne changent PAS la vidéo : `renderAtTime(t)` reste inchangé.
+
+**Détail MAXIMAL : c'est une seule image, donc elle doit être bien plus riche et plus précise que n'importe quelle image de la vidéo.** Tu n'as aucune contrainte de temps de rendu ni de nombre de polygones :
+- Construis les objets en entier et avec précision (toutes les pièces, vis, chanfreins, câbles, étiquettes, matières, reflets dessinés), au plus haut niveau de `style/STYLE.md`, et pousse-le plus loin. Crée de nouveaux objets si ton idée l'exige, sans te limiter à ceux de la vidéo.
+- Un décor complet et soigné (pas un fond uni ni un sol vide) : plans avant et arrière, profondeur de champ, ombres de contact, lumière dirigée, petits détails de vie (objets posés, particules, poussières, étincelles selon le sujet).
+- Un sujet « héros » grand, net, immédiatement compréhensible, qui occupe au moins la moitié de l'image ; une seule idée forte, un regard guidé (flèche, contour vert, gros plan, comparaison avant/après, élément surprenant).
+- Fort contraste, couleurs saturées et propres, rien d'aplati ni de « schéma » : l'image doit ressembler à une vraie illustration 3D finie.
+- **Texte** : 2 à 4 mots, très gros (hauteur de lettre ≥ 9 % de l'image en vertical, ≥ 14 % en horizontal), blanc et jaune avec gros contour sombre, lisible en tout petit. En vertical : texte dans le tiers haut, jamais sur les bords. En horizontal : texte à gauche, sujet à droite. Accents corrects.
+- **Aucun** sous-titre, HUD, étiquette de la vidéo ni logo. Rien de coupé, rien de trompeur (la miniature annonce ce que la vidéo explique vraiment).
+- **3 compositions différentes** (pas 3 variantes) : par exemple 1 = le sujet principal en gros plan dramatique ; 2 = un avant/après ou une comparaison ; 3 = le détail surprenant ou la question que se pose le spectateur.
+
+**Vérifie chaque miniature** : lance `--thumbs`, REGARDE les 3 images, et si l'une ressemble à un schéma simple, à une scène vide ou à un simple cadrage de la vidéo, ajoute des objets, du décor et de la précision, puis refais-la jusqu'à ce qu'elle soit vraiment riche.
 {{/MINIATURE}}
 Contrôle les images fixes en regardant ce qui compte : aucun écran noir ni erreur WebGL, {{#VIDEO}}fidélité aux images REF, {{/VIDEO}}{{#SUJET}}fidélité au storyboard (chaque beat visible à son instant : contrôle plusieurs `--stills` rapprochés dans un même beat, et vérifie le contour vert, les étiquettes, les flèches et les flux), {{/SUJET}}aucun objet ou texte coupé sur les bords, éléments qui apparaissent dans un ordre logique (pas d'objet qui flotte avant son support), modélisation soignée, labels lisibles, caméra ni trop près ni trop loin. Corrige, puis re-vérifie seulement les instants concernés. Quand `render_frames.py` tourne sans erreur sur ces essais, c'est suffisant : tu n'as aucun `.mp4` à produire.
 
