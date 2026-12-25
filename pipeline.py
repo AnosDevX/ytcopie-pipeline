@@ -63,8 +63,13 @@ def banner(n, total, text, who=""):
     print(f"\n\n{LINE}\n  ETAPE {n} sur {total}  -  {text}{tag}\n{LINE}\n", flush=True)
 
 
-def todo(title, steps, then="python pipeline.py", note=None):
-    """Encadré « à toi de jouer » : ce qu'il reste à faire, étape par étape, puis on s'arrête."""
+class Pause(Exception):
+    """Le programme attend que l'utilisateur fasse son etape, puis reprend tout seul."""
+
+
+def todo(title, steps, then="python pipeline.py", note=None, wait=True):
+    """Encadré « à toi de jouer » : ce qu'il reste à faire. Le programme ATTEND (Entrée) puis reprend tout seul,
+    sans fermer la fenêtre. wait=False : il faut relancer (ex. un outil à installer puis rouvrir le terminal)."""
     print(f"\n\n{LINE}\n  >>>  A TOI DE JOUER  <<<\n  {title}\n{LINE}\n")
     for i, step in enumerate(steps, 1):
         text, path = step if isinstance(step, tuple) else (step, None)
@@ -74,8 +79,22 @@ def todo(title, steps, then="python pipeline.py", note=None):
         print()
     if note:
         print(f"  Astuce : {note}\n")
+    if wait:
+        print("  Quand c'est fait, reviens dans CETTE fenetre et appuie sur ENTREE :")
+        print("  le programme reprend tout seul, pas besoin de le fermer ni de le relancer.")
+        print(f"  (Tu peux aussi le fermer et le relancer plus tard : il reprendra ou il en est.)\n{LINE}\n")
+        raise Pause()
     print(f"  Quand c'est fait, relance :     {then}\n{LINE}\n")
     raise SystemExit(0)
+
+
+def wait_for_user():
+    """True = on reprend, False = l'utilisateur quitte (ou pas de clavier)."""
+    try:
+        answer = input("  >>> Appuie sur ENTREE quand c'est fait  (ou tape Q puis ENTREE pour quitter)  > ").strip().lower()
+    except EOFError:
+        return False
+    return answer not in ("q", "quit", "quitter", "exit")
 
 
 def show_status(project):
@@ -137,7 +156,7 @@ MODULES = [("yt_dlp", "yt-dlp", "telechargement YouTube"), ("faster_whisper", "f
 def require(*modules):
     missing = [m for m in modules if importlib.util.find_spec(m) is None]
     if missing:
-        todo("Il manque des outils Python : " + ", ".join(missing),
+        todo("Il manque des outils Python : " + ", ".join(missing), wait=False, steps=
              [("Installe-les avec cette commande (dans le dossier du script) :", "pip install -r requirements.txt"),
               ("Puis installe le navigateur utilise pour le rendu 3D :", "playwright install chromium")],
              note="verifie toute l'installation d'un coup avec :  python pipeline.py --check")
@@ -278,7 +297,7 @@ def check_tools():
         todo(f"{' et '.join(missing)} n'est pas installe (ou pas dans le PATH)",
              [("Installe ffmpeg (il contient ffprobe) :", FFMPEG_HINT),
               "Ferme puis rouvre ton terminal, pour que le PATH soit pris en compte."],
-             note="verifie toute l'installation d'un coup avec :  python pipeline.py --check")
+             wait=False, note="verifie toute l'installation d'un coup avec :  python pipeline.py --check")
 
 
 # ───────────────────── étape 1 : téléchargement ─────────────────────
@@ -1504,15 +1523,43 @@ def main():
     options = [a for a in args if a not in urls]
 
     if urls:
-        project = step_download(urls[0])
+        target = ("url", urls[0])
     else:
         project, text = choose_project()
-        if project is None:
-            project = step_download(text) if text.lower().startswith(("http://", "https://")) else step_subject(text)
+        if project is not None:
+            target = ("project", project)
         else:
-            print(f"\n  Projet repris :  {project.name}")
-            ensure_source(project)
+            target = ("url" if text.lower().startswith(("http://", "https://")) else "sujet", text)
 
+    # Boucle : quand c'est a l'utilisateur de jouer, on attend son ENTREE et on reprend tout seul.
+    while True:
+        try:
+            if target[0] == "project":
+                project = target[1]
+                print(f"\n  Projet :  {project.name}")
+                ensure_source(project)
+            elif target[0] == "url":
+                project = step_download(target[1])
+            else:
+                project = step_subject(target[1])
+            run_project(project, options)
+            break
+        except Pause:
+            if not wait_for_user():
+                print("\n  A bientot ! Relance le programme quand tu veux : il reprend la ou il en est.\n")
+                break
+            print(f"\n{'.' * 64}\n  Reprise...\n{'.' * 64}")
+        except SystemExit as e:
+            if e.code in (None, 0):
+                break
+            print(f"\n  ! {e.code}" if isinstance(e.code, str) else f"\n  ! Erreur (code {e.code})")
+            print("  Corrige le probleme indique ci-dessus, puis reviens ici.")
+            if not wait_for_user():
+                break
+            print(f"\n{'.' * 64}\n  Nouvel essai...\n{'.' * 64}")
+
+
+def run_project(project, options):
     tidy(project)
     show_status(project)
     if project_mode(project) == "sujet":

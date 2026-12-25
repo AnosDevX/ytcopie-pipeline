@@ -29,7 +29,7 @@ _Exemple ci-dessus : fait entièrement avec ce pipeline (script par IA, voix off
 
 Transforme une vidéo YouTube, ou simplement un **sujet**, en **vidéo animée en 3D doublée en français** (Short vertical 9:16 ou horizontal 16:9), avec un seul script : `pipeline.py`.
 
-Le script fait tout ce qui est automatique, puis **s'arrête et te dit exactement quoi faire** (coller un prompt dans une IA, enregistrer un fichier…). Tu relances la même commande : il reprend là où il s'est arrêté. Rien n'est refait inutilement.
+Le script fait tout ce qui est automatique, puis **s'arrête et te dit exactement quoi faire** (coller un prompt dans une IA, enregistrer un fichier…). Tu reviens dans la même fenêtre et tu appuies sur **Entrée** : il reprend tout seul, sans rien fermer ni relancer. Tu peux aussi le fermer et le relancer plus tard : il reprend là où il en est. Rien n'est refait inutilement.
 
 > **Note sur la langue.** Les vidéos sont écrites et doublées en **français**, et les messages du script ainsi que les prompts pour l'IA sont en français (ce sont de simples fichiers `.md` : traduis-les pour produire une autre langue).
 
@@ -87,7 +87,7 @@ Les projets sont créés dans le dossier `projects/` (modifiable avec la variabl
 
 1. lance `python pipeline.py` → il écrit `A_rechercher.txt`, `A_ecrire.txt` ou `A_traduire.txt` et s'arrête
 2. copie tout le contenu de ce fichier dans une IA, enregistre sa réponse dans le fichier demandé
-3. relance `python pipeline.py`
+3. reviens dans la fenêtre du programme et appuie sur **Entrée** : il reprend tout seul
 
 **L'IA ne doit pas rendre la vidéo** : elle crée seulement le kit. Ton PC fait le rendu (étape 6). Tu trouves aussi `finals/PUBLICATION.txt` (titre, description et tags optimisés pour le clic) et **3 miniatures** (`finals/MINIATURE_1.png` à `MINIATURE_3.png`) : l'IA les dessine dans le kit du **dernier chapitre** (son paquet contient `MINIATURE.md` avec le texte et l'idée), et ton PC les rend juste avant `VIDEO_FINALE.mp4`. Si un kit ne propose pas de miniatures, le script en fabrique 3 automatiquement à partir de la vidéo finale.
 
@@ -135,7 +135,7 @@ _Example above: made entirely with this pipeline (AI script, voice-over, 3D anim
 
 Turn a YouTube video, or just a **topic**, into a **3D-animated video dubbed in French** (vertical Shorts 9:16 or horizontal 16:9) with one script: `pipeline.py`.
 
-The script does everything that can be automated, then **stops and tells you exactly what to do** (paste a prompt into an AI, save a file…). Run the same command again and it resumes where it stopped. Nothing is redone needlessly.
+The script does everything that can be automated, then **stops and tells you exactly what to do** (paste a prompt into an AI, save a file…). Come back to the same window and press **Enter**: it resumes by itself, nothing to close or relaunch. You can also close it and start it again later: it picks up where it was. Nothing is redone needlessly.
 
 
 ## What you need
@@ -190,7 +190,7 @@ Each time the script stops it prints a boxed message **"A TOI DE JOUER"** with n
 
 1. run `python pipeline.py` → it writes `A_rechercher.txt`, `A_ecrire.txt` or `A_traduire.txt` and stops
 2. copy that file's whole content into an AI, save its answer as the file it asks for
-3. run `python pipeline.py` again
+3. come back to the program's window and press **Enter**: it resumes by itself
 
 **The AI must not render the video**: it only builds the kit. Your PC renders it (step 6). The output also contains `finals/PUBLICATION.txt` (title, description, tags optimised for clicks) and **3 thumbnails** (`finals/MINIATURE_1.png` to `MINIATURE_3.png`): the AI draws them in the **last chapter's** kit (its packet includes `MINIATURE.md` with the text and the idea), and your PC renders them right before `VIDEO_FINALE.mp4`. If a kit has no thumbnails, the script makes 3 automatically from the final video.
 

@@ -248,7 +248,7 @@ def main():
         code = subprocess.run([*py, str(pipeline), *args], cwd=str(APP)).returncode
     except KeyboardInterrupt:
         code = 130
-    say(f"\n{LINE}\n  Le programme s'est arrete. Pour continuer, relance ce lanceur : il reprend la ou il en etait.\n{LINE}")
+    say(f"\n{LINE}\n  Le programme est termine. Pour reprendre plus tard, relance ce lanceur : il reprend la ou il en etait.\n{LINE}")
     wait_and_exit(code)
 
 

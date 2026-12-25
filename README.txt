@@ -14,7 +14,8 @@ exactement ce que TOI tu dois faire :
 
     1. il prepare un texte (un "prompt") que tu colles dans une IA (Claude, ChatGPT...)
     2. tu enregistres la reponse de l'IA dans le fichier qu'il t'indique
-    3. tu relances le meme programme : il continue la ou il s'etait arrete
+    3. tu reviens dans la meme fenetre et tu appuies sur ENTREE : il continue tout seul
+       (pas besoin de fermer ni de relancer le programme)
 
 Quand il a tout ce qu'il faut, il calcule la video sur ton PC et te donne le fichier final.
 Rien n'est jamais refait pour rien : tu peux fermer et reprendre quand tu veux.
@@ -82,7 +83,7 @@ DETAIL DES ACTIONS MANUELLES
       sous chapters/chNN/voice.mp3 (debit ideal : environ 3 mots par seconde).
     - kits : donne chapters/chNN/chNN_packet.zip a une IA avec le mode code/fichiers active.
       Si elle ne l'ouvre pas : "Lis d'abord 00_LIRE_EN_PREMIER.md et execute-le".
-      Mets le chNN_kit.zip qu'elle te rend dans chapters/chNN/ puis relance.
+      Mets le chNN_kit.zip qu'elle te rend dans chapters/chNN/ puis appuie sur ENTREE.
 
 
 OU SONT LES FICHIERS
@@ -120,7 +121,7 @@ PROBLEMES FREQUENTS
   - "kit compose en 16:9"       : pour une video verticale, demande a l'IA de refaire le kit
                                   en 1080x1920 natif.
   - Sous-titres peu fiables     : verifie que voice.mp3 correspond bien a voice.txt.
-  - Un chapitre echoue au rendu : les autres continuent. Corrige son kit et relance : seuls
+  - Un chapitre echoue au rendu : les autres continuent. Corrige son kit et appuie sur ENTREE : seuls
                                   les chapitres manquants sont refaits.
   - Avertissement Windows / antivirus sur l'exe : c'est frequent pour un petit programme non
     signe. Le code est dans launcher.py (lisible) ; tu peux aussi ne pas utiliser l'exe et
@@ -144,7 +145,8 @@ rendering, final assembly) and it STOPS to tell you exactly what YOU have to do:
 
     1. it prepares a text (a "prompt") that you paste into an AI (Claude, ChatGPT...)
     2. you save the AI's answer in the file it points to
-    3. you run the same program again: it continues where it stopped
+    3. you come back to the same window and press ENTER: it continues by itself
+       (no need to close or relaunch the program)
 
 When it has everything it needs, it renders the video on your PC and gives you the final file.
 Nothing is ever redone needlessly: you can close it and resume whenever you want.
@@ -212,7 +214,7 @@ DETAIL OF THE MANUAL ACTIONS
       chapters/chNN/voice.mp3 (ideal pace: about 3 words per second).
     - kits: give chapters/chNN/chNN_packet.zip to an AI with code/files mode on. If it does
       not open it: "Read 00_LIRE_EN_PREMIER.md first and run it". Put the chNN_kit.zip it
-      gives you in chapters/chNN/ and run again.
+      gives you in chapters/chNN/ and press ENTER.
 
 
 WHERE THE FILES ARE
@@ -249,7 +251,7 @@ COMMON PROBLEMS
   - "kit composed in 16:9"      : for a vertical video, ask the AI to rebuild the kit natively
                                   in 1080x1920.
   - Unreliable subtitles        : check that voice.mp3 matches voice.txt.
-  - A chapter fails to render   : the others continue. Fix its kit and run again: only the
+  - A chapter fails to render   : the others continue. Fix its kit and press ENTER: only the
                                   missing chapters are redone.
   - Windows / antivirus warning on the exe: common for a small unsigned program. The code is
     in launcher.py (readable); you can also skip the exe and run "python launcher.py" or
