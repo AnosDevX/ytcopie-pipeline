@@ -5,6 +5,9 @@ Pipeline YouTube ou sujet  ->  video animee en 3D, doublee en francais.
   python pipeline.py               start (asks for a video URL or a topic) / resume a project
   python pipeline.py --check       check that everything is installed
   python pipeline.py --help        show this help
+  python pipeline.py --res 2k --fps 60
+                                   video quality: --res 720 | 1080 (1K) | 1440 (2K), --fps 30 | 60
+                                   (otherwise it asks once per project)
   python pipeline.py --workers 6 --encoder nvenc
                                    (any other option is passed to the renderer)
 
@@ -203,6 +206,9 @@ USAGE = """
   python pipeline.py            demarre : demande un lien YouTube ou un sujet, ou reprend un projet
   python pipeline.py --check    verifie que tout est installe
   python pipeline.py <URL>      nouveau projet a partir d'un lien YouTube
+  python pipeline.py --res 2k --fps 60
+                                qualite : --res 720 | 1080 (1K) | 1440 (2K), --fps 30 | 60
+                                (sinon le programme te pose la question, une fois par projet)
   python pipeline.py --workers 6 --encoder nvenc
                                 options de rendu (plus rapide avec une carte NVIDIA)
 
@@ -1123,10 +1129,10 @@ def fill_harness(root):
         dst = root / src.relative_to(KIT_BASE)
         if dst.exists() and dst.name != "render_frames.py":
             continue
-        if dst.exists() and "--workers" in dst.read_text(encoding="utf-8", errors="ignore"):
+        if dst.exists() and '"--res"' in dst.read_text(encoding="utf-8", errors="ignore"):
             continue
         if dst.exists():
-            print("  render_frames.py ancien (lent) remplace par la version rapide")
+            print("  render_frames.py mis a jour (choix de la qualite, rendu rapide)")
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
 
@@ -1195,6 +1201,145 @@ def check_vertical_scene(root):
                        "des plans seraient coupés. Refais le kit en vertical (packet.zip contient FORMAT_VERTICAL.md).")
 
 
+# ───────────────────── qualite de la video (resolution, images par seconde) ─────────────────────
+
+RES_CHOICES = {"720": 720, "720p": 720, "hd": 720, "1080": 1080, "1080p": 1080, "1k": 1080, "fhd": 1080,
+               "1440": 1440, "1440p": 1440, "2k": 1440, "qhd": 1440}
+DEFAULT_QUALITY = (1080, 30)
+
+
+def split_quality(options):
+    """Sort --res / --fps des options (ex. --res 2k --fps 60). Retourne (res, fps, autres_options)."""
+    res = fps = None
+    rest, i = [], 0
+    while i < len(options):
+        a = options[i]
+        nxt = options[i + 1].lower() if i + 1 < len(options) else ""
+        if a == "--res" and nxt in RES_CHOICES:
+            res, i = RES_CHOICES[nxt], i + 2
+        elif a == "--fps" and nxt in ("30", "60"):
+            fps, i = int(nxt), i + 2
+        else:
+            rest.append(a)
+            i += 1
+    return res, fps, rest
+
+
+def quality_size(project, res):
+    """(largeur, hauteur) de la video : 1080 -> 1920x1080, ou 1080x1920 pour un Short."""
+    long = round(res * 16 / 9)
+    return (res, long) if vertical_of(project) else (long, res)
+
+
+def quality_label(project, q):
+    w, h = quality_size(project, q[0])
+    names = {720: "720p (HD)", 1080: "1080p (Full HD, 1K)", 1440: "1440p (2K)"}
+    return f"{names[q[0]]}, {q[1]} images/s  ({w}x{h})"
+
+
+def load_quality(project):
+    f = project / "qualite.txt"
+    try:
+        r, s = f.read_text(encoding="utf-8").split()[:2]
+        if int(r) in (720, 1080, 1440) and int(s) in (30, 60):
+            return int(r), int(s)
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def timed_key(seconds):
+    """Une touche appuyee dans les N secondes (Windows, console) ; sinon None."""
+    if os.name != "nt" or not sys.stdin.isatty():
+        return None
+    import msvcrt
+    end = time.time() + seconds
+    while time.time() < end:
+        if msvcrt.kbhit():
+            return msvcrt.getwch()
+        time.sleep(0.05)
+    return None
+
+
+def ask_choice(title, items, default):
+    """items = [(texte, valeur)] ; ENTREE = valeur par defaut."""
+    print(f"\n  {title}")
+    for i, (text, _) in enumerate(items, 1):
+        mark = "   <-- recommande" if items[i - 1][1] == default else ""
+        print(f"     {i}.  {text}{mark}")
+    while True:
+        a = input("\n  Ton choix (ENTREE = recommande) : ").strip()
+        if not a:
+            return default
+        if a.isdigit() and 1 <= int(a) <= len(items):
+            return items[int(a) - 1][1]
+        print("  Tape juste le numero d'une des lignes, ou ENTREE.")
+
+
+def ask_quality(project, current=None):
+    w, h = quality_size(project, 1080)
+    cur = current or DEFAULT_QUALITY
+    print(f"\n{LINE}\n  QUALITE DE LA VIDEO\n{LINE}")
+    print("  Plus c'est net et fluide, plus le calcul sur ton PC est long (la qualite ne change pas le scenario ni les voix).")
+    res = ask_choice("Resolution (nettete de l'image) :", [
+        (f"720p   ({quality_size(project, 720)[0]}x{quality_size(project, 720)[1]})   HD, fichier leger", 720),
+        (f"1080p  ({w}x{h})   Full HD, \"1K\" : le bon choix pour YouTube", 1080),
+        (f"1440p  ({quality_size(project, 1440)[0]}x{quality_size(project, 1440)[1]})   2K, plus net, calcul environ 2 fois plus long", 1440)], cur[0])
+    fps = ask_choice("Images par seconde (fluidite) :", [
+        ("30 images/s   fluide, calcul normal", 30),
+        ("60 images/s   tres fluide, calcul 2 fois plus long", 60)], cur[1])
+    return res, fps
+
+
+def settle_quality(project, flag_res, flag_fps):
+    """Choisit la qualite : options de la ligne de commande > choix memorise > question (une seule fois par projet)."""
+    saved = load_quality(project)
+    if flag_res or flag_fps:
+        q = (flag_res or (saved or DEFAULT_QUALITY)[0], flag_fps or (saved or DEFAULT_QUALITY)[1])
+    elif saved:
+        q = saved
+        print(f"\n  Qualite de la video : {quality_label(project, q)}")
+        print("  (pour la changer : tape C dans les 4 secondes ; sinon on continue)", end="", flush=True)
+        key = timed_key(4)
+        print()
+        if key and key.lower() == "c":
+            q = ask_quality(project, saved)
+    elif sys.stdin.isatty():
+        q = ask_quality(project)
+    else:
+        q = DEFAULT_QUALITY
+    if q != saved:
+        (project / "qualite.txt").write_text(f"{q[0]} {q[1]}\n", encoding="utf-8")
+    print(f"\n  >> Qualite retenue : {quality_label(project, q)}")
+    return q
+
+
+def probe_video(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                        "stream=width,height,r_frame_rate", "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    f = r.stdout.strip().split(",")
+    return (int(f[0]), int(f[1]), f[2]) if len(f) == 3 and f[0].isdigit() and f[1].isdigit() else None
+
+
+def matches_quality(path, project, q):
+    return probe_video(path) == (*quality_size(project, q[0]), f"{q[1]}/1")
+
+
+def patch_quality(root, project, q):
+    """Adapte les controles et le debit de assemble.py du kit a la qualite choisie (idempotent)."""
+    f = root / "assemble.py"
+    if not f.exists():
+        return
+    w, h = quality_size(project, q[0])
+    text = new = f.read_text(encoding="utf-8")
+    new = re.sub(r'\(v\["width"\], v\["height"\]\) == \(\d+, \d+\)', f'(v["width"], v["height"]) == ({w}, {h})', new)
+    new = re.sub(r'v\["r_frame_rate"\] == f?"[^"\n]*"', f'v["r_frame_rate"] == "{q[1]}/1"', new)
+    mb = max(4, round(8 * (w * h) / (1080 * 1920) * (q[1] / 30) ** 0.75))     # debit max (Mb/s) selon la taille et la fluidite
+    new = re.sub(r'"-maxrate", "\d+M", "-bufsize", "\d+M"', f'"-maxrate", "{mb}M", "-bufsize", "{2 * mb}M"', new)
+    if new != text:
+        f.write_text(new, encoding="utf-8")
+
+
 # lignes des kits qui n'ont pas d'interet pour l'utilisateur (le pipeline fait lui-meme l'etape suivante)
 NOISE = ("Étape suivante", "Etape suivante", "SFX :", "Deprecated Feature")
 
@@ -1221,7 +1366,7 @@ def run_filtered(cmd, cwd):
         raise subprocess.CalledProcessError(code, cmd)
 
 
-def render(project, cid, kit, final, options):
+def render(project, cid, kit, final, options, q=DEFAULT_QUALITY):
     work = project / "_work" / cid
     stamp_file = work / ".kit"
     mark = f"{kit.stat().st_size}-{kit.stat().st_mtime_ns}"
@@ -1241,15 +1386,20 @@ def render(project, cid, kit, final, options):
         changed = patch_vertical(root)
         if changed:
             print(f"  format 9:16 : harnais du kit ajuste ({', '.join(changed)})")
+    patch_quality(root, project, q)
     voice, used = project / "chapters" / cid / "voice.mp3", root / "assets" / "voice.mp3"
     if voice.exists() and used.exists() and not filecmp.cmp(voice, used, shallow=False):
         raise RuntimeError("la voix du kit diffère de chapters/.../voice.mp3 (kit périmé ?)")
     outputs = list((root / "out").glob("*_final.mp4"))
     sources = [f for f in root.rglob("*") if f.is_file() and f.name[0] not in ".\\_" and "vendor" not in f.parts
                and "out" not in f.relative_to(root).parts]
-    if outputs and sources and max(o.stat().st_mtime for o in outputs) >= max(f.stat().st_mtime for f in sources):
+    same_quality = bool(outputs) and matches_quality(max(outputs, key=lambda p: p.stat().st_mtime), project, q)
+    if outputs and sources and same_quality and max(o.stat().st_mtime for o in outputs) >= max(f.stat().st_mtime for f in sources):
         print("  kit deja rendu et assemble (rien n'a change) : on reutilise sa video")
     else:
+        if outputs and not same_quality:
+            print("  qualite changee : ce chapitre est recalcule")
+            shutil.rmtree(root / "out" / "segments", ignore_errors=True)
         for old in outputs:
             old.unlink()
         # le kit réutilise ses segments déjà calculés (--fresh pour tout refaire)
@@ -1261,7 +1411,7 @@ def render(project, cid, kit, final, options):
     if not outputs:
         raise RuntimeError("aucun *_final.mp4 produit")
     newest = max(outputs, key=lambda p: p.stat().st_mtime)
-    want = "1080x1920" if vertical_of(project) else "1920x1080"
+    want = "x".join(map(str, quality_size(project, q[0])))
     got = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                           "-of", "csv=p=0", str(newest)], capture_output=True, text=True).stdout
     got = "x".join(re.findall(r"\d+", got)[:2])
@@ -1279,7 +1429,7 @@ def signature(path):
     return json.dumps(json.loads(r.stdout)["streams"], sort_keys=True)
 
 
-def step_render(project, chapters, options):
+def step_render(project, chapters, options, q=DEFAULT_QUALITY):
     ids = [c["id"] for c in chapters]
     finals = project / "finals"
     finals.mkdir(exist_ok=True)
@@ -1293,7 +1443,8 @@ def step_render(project, chapters, options):
     for i, cid in enumerate(ids, 1):
         kit, final = find_kit(project, cid), finals / f"{cid}_final.mp4"
         print(f"\n--- [{i}/{len(ids)}] {cid} ---", flush=True)
-        if final.exists() and not outdated and not (kit and kit.stat().st_mtime > final.stat().st_mtime):
+        if final.exists() and not outdated and matches_quality(final, project, q) \
+                and not (kit and kit.stat().st_mtime > final.stat().st_mtime):
             print("[SKIP]", final.name)
         elif not kit:
             print("[ATTENTE] kit absent (chNN_kit.zip)")
@@ -1301,7 +1452,7 @@ def step_render(project, chapters, options):
         else:
             try:
                 t0 = time.time()
-                render(project, cid, kit, final, options)
+                render(project, cid, kit, final, options, q)
                 print(f"OK -> {final.name}  ({time.time() - t0:.0f} s, total {time.time() - t_all:.0f} s)")
             except Exception as e:
                 print(f"ÉCHEC : {e}")
@@ -1633,6 +1784,9 @@ def main():
 def run_project(project, options):
     tidy(project)
     show_status(project)
+    flag_res, flag_fps, options = split_quality(options)
+    quality = settle_quality(project, flag_res, flag_fps)
+    options = [*options, "--res", str(quality[0]), "--fps", str(quality[1])]
     if project_mode(project) == "sujet":
         banner(2, 6, "Recherche, puis scenario et storyboard", "toi + une IA")
         if not answer_file(project, "recherche").exists():
@@ -1658,7 +1812,7 @@ def run_project(project, options):
     print("  (a donner a une IA pour qu'elle cree le kit d'animation du chapitre)\n")
 
     banner(6, 6, "Rendu des chapitres puis video finale", "automatique, le plus long")
-    step_render(project, chapters, options)
+    step_render(project, chapters, options, quality)
 
 
 if __name__ == "__main__":

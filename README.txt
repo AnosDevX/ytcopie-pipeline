@@ -103,6 +103,9 @@ OU SONT LES FICHIERS
 
 OPTIONS
 -------
+  python pipeline.py --res 2k --fps 60              qualite : --res 720 | 1080 (1K) | 1440 (2K), --fps 30 | 60
+                                                    (sinon le programme te pose la question, une fois par projet ;
+                                                     2K et 60 i/s = calcul environ 2 fois plus long chacun)
   python pipeline.py --workers 6 --encoder nvenc    rendu plus rapide avec une carte NVIDIA
   python pipeline.py --help                         aide
 
@@ -234,6 +237,9 @@ WHERE THE FILES ARE
 
 OPTIONS
 -------
+  python pipeline.py --res 2k --fps 60              quality: --res 720 | 1080 (1K) | 1440 (2K), --fps 30 | 60
+                                                    (otherwise it asks once per project;
+                                                     2K and 60 fps = rendering about twice as long each)
   python pipeline.py --workers 6 --encoder nvenc    faster rendering with an NVIDIA card
   python pipeline.py --help                         help
 

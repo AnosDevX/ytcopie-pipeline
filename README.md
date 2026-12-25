@@ -72,6 +72,8 @@ Le script te demande ce que tu veux faire :
 
 Les projets sont créés dans le dossier `projects/` (modifiable avec la variable d'environnement `YTCP_PROJECTS`). Rendu plus rapide avec une carte NVIDIA : `python pipeline.py --workers 6 --encoder nvenc`.
 
+**Qualité de la vidéo** : au début de chaque projet, le programme te demande la résolution (720p, 1080p = « 1K », 1440p = « 2K ») et la fluidité (30 ou 60 images/s). Le choix est mémorisé ; pour le changer, tape `C` quand il te le propose, ou lance par exemple `python pipeline.py --res 2k --fps 60`. La 2K est un vrai rendu plus fin (pas un agrandissement) ; elle et le 60 images/s demandent un calcul plus long (environ 2 fois chacun). Si tu changes la qualité d'un projet déjà rendu, les chapitres sont recalculés automatiquement.
+
 ## Les étapes
 
 | # | Étape | Qui |
@@ -175,6 +177,8 @@ It asks what you want to do:
 - **C. Resume a project**: type its number.
 
 Projects are created in the `projects/` folder (change with the `YTCP_PROJECTS` environment variable). Faster rendering with an NVIDIA GPU: `python pipeline.py --workers 6 --encoder nvenc`.
+
+**Video quality**: at the start of each project the program asks for the resolution (720p, 1080p = "1K", 1440p = "2K") and the smoothness (30 or 60 frames/s). The choice is remembered; to change it, press `C` when it offers, or run for instance `python pipeline.py --res 2k --fps 60`. 2K is a real finer render (not an upscale); 2K and 60 fps each make rendering about twice as long. If you change the quality of an already-rendered project, the chapters are recomputed automatically.
 
 ## The steps
 | # | Step | Who |
