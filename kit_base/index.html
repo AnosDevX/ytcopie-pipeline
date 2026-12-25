@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prévisualisation du kit</title>
+<style>
+  html,body{margin:0;background:#10141c;color:#dbe6f2;font:14px system-ui,sans-serif}
+  main{max-width:1280px;margin:auto;padding:12px}
+  canvas{width:100%;aspect-ratio:16/9;display:block;background:#000}
+  .bar{display:flex;gap:12px;align-items:center;margin-top:8px}
+  audio{flex:1}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<main>
+  <canvas id="c"></canvas>
+  <div class="bar"><audio id="a" src="assets/voice.mp3" controls></audio><span id="tc">0.000 s</span></div>
+</main>
+<script type="module">
+  import { createScene } from './js/timeline.js';
+  const q = new URLSearchParams(location.search);
+  const canvas = document.getElementById('c');
+  const api = await createScene(canvas);
+  if (q.has('render')) {
+    // mode rendu : piloté par render_frames.py
+    const blob = () => new Promise((r) => canvas.toBlob(r, 'image/jpeg', Number(q.get('q') || 0.95)));
+    window.renderSegment = async (seg, first, last, fps) => {
+      let pending = Promise.resolve();
+      for (let i = first; i < last; i++) {
+        api.renderAtTime(i / fps);
+        const b = await blob();
+        await pending; // une seule image en vol : ordre garanti
+        pending = fetch(`/frame?seg=${seg}`, { method: 'POST', body: b }).then((r) => { if (!r.ok) throw new Error('envoi image ' + i); });
+      }
+      await pending;
+    };
+    window.still = async (t) => { api.renderAtTime(t); return canvas.toDataURL('image/png'); };
+  } else {
+    const audio = document.getElementById('a'), tc = document.getElementById('tc');
+    const loop = () => { api.renderAtTime(audio.currentTime); tc.textContent = audio.currentTime.toFixed(3) + ' s'; requestAnimationFrame(loop); };
+    loop();
+  }
+  window.api = api;
+  window.ready = true;
+</script>
+</body>
+</html>

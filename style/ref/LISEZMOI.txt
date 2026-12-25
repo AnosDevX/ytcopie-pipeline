@@ -1,0 +1,7 @@
+EN: Optional. Put here a few images of 3D animations whose level of detail you want to reach
+(screenshots from your own videos work best). They are added to every chapter packet and the AI looks at them
+before building the animation. Do not use other people's frames in anything you publish.
+
+FR : Facultatif. Mets ici quelques images d'animations 3D dont tu veux atteindre le niveau de detail
+(des captures de TES propres videos, de preference). Elles sont ajoutees a chaque packet de chapitre et
+l'IA les regarde avant de construire l'animation. N'utilise pas les images d'autrui dans ce que tu publies.
