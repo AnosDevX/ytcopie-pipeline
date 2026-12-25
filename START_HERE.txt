@@ -1,0 +1,71 @@
+YTCOPIE PIPELINE  -  START HERE / COMMENCE ICI
+==============================================================
+
+What it does / Ce que ca fait
+  A YouTube video or just a topic  ->  a 3D-animated video dubbed in French.
+  Une video YouTube ou un simple sujet  ->  une video animee en 3D doublee en francais.
+
+Full guide (pictures, details): open README.md on GitHub
+Guide complet (images, details) : ouvre README.md sur GitHub
+  https://github.com/AnosDevX/ytcopie-pipeline
+
+
+--------------------------------------------------------------
+1. INSTALL (once) / INSTALLATION (une seule fois)
+--------------------------------------------------------------
+
+  You need / Il te faut :  Python 3.9+   and   ffmpeg
+
+  Install ffmpeg / Installer ffmpeg :
+      Windows :  winget install ffmpeg
+      macOS   :  brew install ffmpeg
+      Linux   :  sudo apt install ffmpeg
+  Then CLOSE and REOPEN your terminal. / Puis FERME et rouvre ton terminal.
+
+  Open a terminal IN THIS FOLDER and run / Ouvre un terminal DANS CE DOSSIER et lance :
+
+      pip install -r requirements.txt
+      playwright install chromium
+      python pipeline.py --check
+
+  --check tells you if something is missing and how to fix it.
+  --check te dit s'il manque quelque chose et comment le corriger.
+
+
+--------------------------------------------------------------
+2. USE / UTILISATION
+--------------------------------------------------------------
+
+      python pipeline.py
+
+  It asks / Il demande :
+      A = paste a YouTube link / colle un lien YouTube
+      B = type a topic / ecris un sujet
+      C = resume a project / reprends un projet (son numero)
+
+  Then it works alone, and STOPS when it is your turn:
+  Puis il travaille seul, et S'ARRETE quand c'est a toi :
+
+      ">>> A TOI DE JOUER <<<"  =  a numbered to-do list with the exact file paths.
+                                   une liste numerotee avec les chemins exacts.
+
+  Do what it says, then run the SAME command again: it continues where it stopped.
+  Fais ce qu'il dit, puis relance la MEME commande : il reprend la ou il s'est arrete.
+
+
+--------------------------------------------------------------
+3. WHAT YOU WILL DO BY HAND / CE QUE TU FERAS A LA MAIN
+--------------------------------------------------------------
+
+  - paste a prompt (A_*.txt) into an AI and save its answer as the file it asks for
+    colle un prompt (A_*.txt) dans une IA et enregistre sa reponse dans le fichier demande
+  - make one voice-over per chapter (voice.txt -> voice.mp3) with a text-to-speech tool
+    genere une voix off par chapitre (voice.txt -> voice.mp3) avec un outil de synthese vocale
+  - give each chapter packet (.zip) to an AI that builds the 3D animation kit (chNN_kit.zip)
+    donne le packet (.zip) de chaque chapitre a une IA qui cree le kit d'animation 3D (chNN_kit.zip)
+
+  Your video appears in / Ta video apparait dans :
+      projects/YTCP_<name>/finals/VIDEO_FINALE.mp4
+
+
+Problems / Problemes : python pipeline.py --check

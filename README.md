@@ -1,3 +1,4 @@
+<!-- Viewing this as plain text? Read START_HERE.txt (EN/FR) for a 1-minute start. -->
 <p align="center"><img src="docs/social-preview.png" alt="YTCOPIE pipeline: a YouTube video or a topic to a 3D-animated video dubbed in French" width="100%"></p>
 
 <p align="center"><b>One script. A YouTube video or just a topic → a 3D-animated video, dubbed in French.</b><br>
