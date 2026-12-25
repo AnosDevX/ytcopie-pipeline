@@ -1,4 +1,4 @@
-<h1 align="center">YTCOPIE pipeline</h1>
+<p align="center"><img src="docs/social-preview.png" alt="YTCOPIE pipeline: a YouTube video or a topic to a 3D-animated video dubbed in French" width="100%"></p>
 
 <p align="center"><b>One script. A YouTube video or just a topic → a 3D-animated video, dubbed in French.</b><br>
 <sub>Un seul script. Une vidéo YouTube ou un simple sujet → une vidéo animée en 3D, doublée en français.</sub></p>
