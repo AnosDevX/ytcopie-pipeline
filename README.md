@@ -1,128 +1,37 @@
-<!-- Viewing this as plain text? Read START_HERE.txt (EN/FR) for a 1-minute start. -->
-<p align="center"><img src="docs/social-preview.png" alt="YTCOPIE pipeline: a YouTube video or a topic to a 3D-animated video dubbed in French" width="100%"></p>
-
-<p align="center"><b>One script. A YouTube video or just a topic → a 3D-animated video, dubbed in French.</b><br>
-<sub>Un seul script. Une vidéo YouTube ou un simple sujet → une vidéo animée en 3D, doublée en français.</sub></p>
+<!-- Texte brut ? Lis START_HERE.txt pour demarrer en 1 minute / Plain text? Read START_HERE.txt for a 1-minute start. -->
+<p align="center"><img src="docs/social-preview.png" alt="YTCOPIE pipeline" width="100%"></p>
 
 <p align="center">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="python" src="https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white">
   <img alt="ffmpeg" src="https://img.shields.io/badge/ffmpeg-required-007808?logo=ffmpeg&logoColor=white">
   <img alt="three.js" src="https://img.shields.io/badge/Three.js-3D-black?logo=threedotjs">
-  <img alt="shorts" src="https://img.shields.io/badge/9%3A16-Shorts%20ready-red">
+  <img alt="shorts" src="https://img.shields.io/badge/9%3A16-Shorts-red">
 </p>
 
-<p align="center"><img src="docs/demo.gif" alt="Example video made with the pipeline" width="270"></p>
-<p align="center"><em>Made entirely with this pipeline: AI script, voice-over, 3D animation built by an AI, rendered on your PC.<br>Fait entièrement avec ce pipeline : script par IA, voix off, animation 3D créée par une IA, rendue sur ton PC.</em></p>
+<p align="center"><img src="docs/demo.gif" alt="Exemple / Example" width="270"></p>
 
-<p align="center"><a href="#install-once">Install</a> · <a href="#use">Use</a> · <a href="#the-steps">Steps</a> · <a href="#français">Français</a></p>
-
-### Why / Pourquoi
-
-- **Zero video editing**: the script handles download, subtitles, rendering and final assembly. / **Aucun montage** : téléchargement, sous-titres, rendu et assemblage sont automatiques.
-- **Guided**: it stops and tells you exactly what to do next, then resumes. / **Guidé** : il s'arrête, te dit quoi faire, puis reprend.
-- **Two modes**: redo a YouTube video, or create one from a topic (verified research → script → storyboard). / **Deux modes** : refaire une vidéo YouTube ou créer une vidéo à partir d'un sujet.
-
----
-
-Turn a YouTube video, or just a **topic**, into a **3D-animated video dubbed in French** (vertical Shorts 9:16 or horizontal 16:9) with one script: `pipeline.py`.
-
-The script does everything that can be automated, then **stops and tells you exactly what to do** (paste a prompt into an AI, save a file…). Run the same command again and it resumes where it stopped. Nothing is redone needlessly.
-
-> **Language note.** The videos are dubbed/written in **French**, and the script's messages and AI prompts are in French (the prompts are plain `.md` files: translate them to make another language). This README is in English and French.
-
-## What you need
-
-- **Python 3.9+**
-- **ffmpeg** (includes ffprobe), in your PATH
-- A computer able to render 3D in a headless Chromium (any recent PC; an NVIDIA card makes it faster)
-- **An AI chat** (Claude, ChatGPT, Gemini…) for the writing steps. One with **web search** for research, and one that can **write and run code / produce a zip** to build the animation kits (e.g. Claude with code execution)
-- A **text-to-speech service** of your choice (e.g. ElevenLabs) to turn each chapter's `voice.txt` into `voice.mp3`
-
-## Install (once)
-<a id="install-once"></a>
-
-```bash
-git clone https://github.com/AnosDevX/ytcopie-pipeline.git
-cd ytcopie-pipeline
-pip install -r requirements.txt
-playwright install chromium
-python pipeline.py --check
-```
-
-Install ffmpeg: `winget install ffmpeg` (Windows) · `brew install ffmpeg` (macOS) · `sudo apt install ffmpeg` (Linux).
-`--check` tells you what is missing and how to fix it.
-
-## Use
-<a id="use"></a>
-
-```bash
-python pipeline.py
-```
-
-It asks what you want to do:
-
-- **A. Redo a YouTube video in French**: paste its link.
-- **B. Create a video from a topic**: type the topic (e.g. `how an electric motor works`), then choose format, duration and level of detail.
-- **C. Resume a project**: type its number.
-
-Projects are created in the `projects/` folder (change with the `YTCP_PROJECTS` environment variable). Faster rendering with an NVIDIA GPU: `python pipeline.py --workers 6 --encoder nvenc`.
-
-## The steps
-<a id="the-steps"></a>
-
-| # | Step | Who |
-|---|------|-----|
-| 1 | Mode A: download + English transcript. Mode B: **research** (AI with web search) | auto / **you + AI** |
-| 2 | Mode A: **translation** to French. Mode B: **script + storyboard** | **you + AI** |
-| 3 | Voice-over: one `voice.mp3` per chapter | **you** (TTS) |
-| 4 | Subtitles, storyboard timed on the real voice, one `packet.zip` per chapter | auto |
-| 5 | **Animation kit** (`chNN_kit.zip`): give the packet to an AI that builds a Three.js scene | **you + AI** |
-| 6 | Render every chapter and join them into `VIDEO_FINALE.mp4` (loudness −12 LUFS) | auto |
-
-Each time the script stops it prints a boxed message **"A TOI DE JOUER"** with numbered actions and the exact file paths. Typical loop:
-
-1. run `python pipeline.py` → it writes `A_rechercher.txt`, `A_ecrire.txt` or `A_traduire.txt` and stops
-2. copy that file's whole content into an AI, save its answer as the file it asks for
-3. run `python pipeline.py` again
-
-**The AI must not render the video**: it only builds the kit. Your PC renders it (step 6). The rendered output also contains `finals/PUBLICATION.txt` (title, description, tags optimised for clicks).
-
-## Your own visual style
-
-`style/STYLE.md` describes the 3D look imposed on every chapter (toon shading with inked outlines, precisely built objects, colour rules, camera, animation dynamics). Edit it freely. Optionally drop a few reference images of **your own** videos into `style/ref/`: they are added to each packet.
-
-## Project folder
-
-```
-YTCP_<name>/
-  A_*.txt                       prompts to paste into an AI
-  traduction.txt / recherche.md / scenario.txt     the AI's answers (you save them)
-  chapters/chNN/                voice.txt, voice.mp3, subtitles.srt, storyboard.md, chNN_packet.zip, chNN_kit.zip
-  finals/                       chNN_final.mp4, VIDEO_FINALE.mp4, PUBLICATION.txt
-  source/  _work/               original video / settings, temp files (safe to delete)
-```
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `ffmpeg not found` | install it, **reopen** the terminal, run `python pipeline.py --check` |
-| Download fails | `pip install -U "yt-dlp[default]"` (YouTube changes often) |
-| Render refuses a kit "composed in 16:9" | for a vertical video, ask the AI to rebuild the kit natively in 1080×1920 |
-| Subtitles look unreliable | the script warns you; re-check that `voice.mp3` matches `voice.txt` |
-
-## Legal
-
-Only redo content you have the right to reuse, and respect the original creator's rights and YouTube's terms. Third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md). Code under the MIT license.
+<p align="center"><b><a href="#français">🇫🇷 Français</a></b> &nbsp;·&nbsp; <b><a href="#english">🇬🇧 English</a></b></p>
 
 ---
 
 # Français
 
+**Un seul script : une vidéo YouTube ou un simple sujet → une vidéo animée en 3D, doublée en français.**
+
+_Exemple ci-dessus : fait entièrement avec ce pipeline (script par IA, voix off, animation 3D créée par une IA, rendue sur ton PC)._
+
+### Pourquoi
+
+- **Aucun montage** : téléchargement, sous-titres, rendu et assemblage sont automatiques.
+- **Guidé** : le script s'arrête, te dit exactement quoi faire, puis reprend.
+- **Deux modes** : refaire une vidéo YouTube, ou créer une vidéo à partir d'un sujet (recherche vérifiée, scénario, storyboard).
+
 Transforme une vidéo YouTube, ou simplement un **sujet**, en **vidéo animée en 3D doublée en français** (Short vertical 9:16 ou horizontal 16:9), avec un seul script : `pipeline.py`.
 
 Le script fait tout ce qui est automatique, puis **s'arrête et te dit exactement quoi faire** (coller un prompt dans une IA, enregistrer un fichier…). Tu relances la même commande : il reprend là où il s'est arrêté. Rien n'est refait inutilement.
+
+> **Note sur la langue.** Les vidéos sont écrites et doublées en **français**, et les messages du script ainsi que les prompts pour l'IA sont en français (ce sont de simples fichiers `.md` : traduis-les pour produire une autre langue).
 
 ## Ce qu'il te faut
 
@@ -182,6 +91,17 @@ Les projets sont créés dans le dossier `projects/` (modifiable avec la variabl
 
 `style/STYLE.md` décrit le look 3D imposé à chaque chapitre (toon avec contours encrés, objets fabriqués avec précision, couleurs, caméra, dynamisme). Modifie-le librement. Tu peux déposer dans `style/ref/` quelques images de **tes propres** vidéos : elles sont ajoutées à chaque packet.
 
+## Dossier d'un projet
+
+```
+YTCP_<nom>/
+  A_*.txt                       prompts à coller dans une IA
+  traduction.txt / recherche.md / scenario.txt     les réponses de l'IA (tu les enregistres)
+  chapters/chNN/                voice.txt, voice.mp3, subtitles.srt, storyboard.md, chNN_packet.zip, chNN_kit.zip
+  finals/                       chNN_final.mp4, VIDEO_FINALE.mp4, PUBLICATION.txt
+  source/  _work/               vidéo d'origine / réglages, fichiers temporaires (supprimables)
+```
+
 ## Dépannage
 
 | Problème | Solution |
@@ -194,3 +114,103 @@ Les projets sont créés dans le dossier `projects/` (modifiable avec la variabl
 ## Légal
 
 Ne refais que des contenus que tu as le droit de réutiliser, et respecte les droits du créateur d'origine et les conditions de YouTube. Les composants tiers sont listés dans [THIRD_PARTY.md](THIRD_PARTY.md). Code sous licence MIT.
+
+---
+
+# English
+
+**One script: a YouTube video or just a topic → a 3D-animated video, dubbed in French.**
+
+_Example above: made entirely with this pipeline (AI script, voice-over, 3D animation built by an AI, rendered on your PC)._
+
+### Why
+
+- **Zero video editing**: download, subtitles, rendering and final assembly are automatic.
+- **Guided**: the script stops, tells you exactly what to do next, then resumes.
+- **Two modes**: redo a YouTube video, or create one from a topic (verified research, script, storyboard).
+
+Turn a YouTube video, or just a **topic**, into a **3D-animated video dubbed in French** (vertical Shorts 9:16 or horizontal 16:9) with one script: `pipeline.py`.
+
+The script does everything that can be automated, then **stops and tells you exactly what to do** (paste a prompt into an AI, save a file…). Run the same command again and it resumes where it stopped. Nothing is redone needlessly.
+
+
+## What you need
+
+- **Python 3.9+**
+- **ffmpeg** (includes ffprobe), in your PATH
+- A computer able to render 3D in a headless Chromium (any recent PC; an NVIDIA card makes it faster)
+- **An AI chat** (Claude, ChatGPT, Gemini…) for the writing steps. One with **web search** for research, and one that can **write and run code / produce a zip** to build the animation kits (e.g. Claude with code execution)
+- A **text-to-speech service** of your choice (e.g. ElevenLabs) to turn each chapter's `voice.txt` into `voice.mp3`
+
+## Install (once)
+```bash
+git clone https://github.com/AnosDevX/ytcopie-pipeline.git
+cd ytcopie-pipeline
+pip install -r requirements.txt
+playwright install chromium
+python pipeline.py --check
+```
+
+Install ffmpeg: `winget install ffmpeg` (Windows) · `brew install ffmpeg` (macOS) · `sudo apt install ffmpeg` (Linux).
+`--check` tells you what is missing and how to fix it.
+
+## Use
+```bash
+python pipeline.py
+```
+
+It asks what you want to do:
+
+- **A. Redo a YouTube video in French**: paste its link.
+- **B. Create a video from a topic**: type the topic (e.g. `how an electric motor works`), then choose format, duration and level of detail.
+- **C. Resume a project**: type its number.
+
+Projects are created in the `projects/` folder (change with the `YTCP_PROJECTS` environment variable). Faster rendering with an NVIDIA GPU: `python pipeline.py --workers 6 --encoder nvenc`.
+
+## The steps
+| # | Step | Who |
+|---|------|-----|
+| 1 | Mode A: download + English transcript. Mode B: **research** (AI with web search) | auto / **you + AI** |
+| 2 | Mode A: **translation** to French. Mode B: **script + storyboard** | **you + AI** |
+| 3 | Voice-over: one `voice.mp3` per chapter | **you** (TTS) |
+| 4 | Subtitles, storyboard timed on the real voice, one `packet.zip` per chapter | auto |
+| 5 | **Animation kit** (`chNN_kit.zip`): give the packet to an AI that builds a Three.js scene | **you + AI** |
+| 6 | Render every chapter and join them into `VIDEO_FINALE.mp4` (loudness −12 LUFS) | auto |
+
+Each time the script stops it prints a boxed message **"A TOI DE JOUER"** with numbered actions and the exact file paths. Typical loop:
+
+1. run `python pipeline.py` → it writes `A_rechercher.txt`, `A_ecrire.txt` or `A_traduire.txt` and stops
+2. copy that file's whole content into an AI, save its answer as the file it asks for
+3. run `python pipeline.py` again
+
+**The AI must not render the video**: it only builds the kit. Your PC renders it (step 6). The rendered output also contains `finals/PUBLICATION.txt` (title, description, tags optimised for clicks).
+
+## Your own visual style
+
+`style/STYLE.md` describes the 3D look imposed on every chapter (toon shading with inked outlines, precisely built objects, colour rules, camera, animation dynamics). Edit it freely. Optionally drop a few reference images of **your own** videos into `style/ref/`: they are added to each packet.
+
+## Project folder
+
+```
+YTCP_<name>/
+  A_*.txt                       prompts to paste into an AI
+  traduction.txt / recherche.md / scenario.txt     the AI's answers (you save them)
+  chapters/chNN/                voice.txt, voice.mp3, subtitles.srt, storyboard.md, chNN_packet.zip, chNN_kit.zip
+  finals/                       chNN_final.mp4, VIDEO_FINALE.mp4, PUBLICATION.txt
+  source/  _work/               original video / settings, temp files (safe to delete)
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `ffmpeg not found` | install it, **reopen** the terminal, run `python pipeline.py --check` |
+| Download fails | `pip install -U "yt-dlp[default]"` (YouTube changes often) |
+| Render refuses a kit "composed in 16:9" | for a vertical video, ask the AI to rebuild the kit natively in 1080×1920 |
+| Subtitles look unreliable | the script warns you; re-check that `voice.mp3` matches `voice.txt` |
+
+## Legal
+
+Only redo content you have the right to reuse, and respect the original creator's rights and YouTube's terms. Third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md). Code under the MIT license.
+
+> **Language note.** The videos are written and dubbed in **French**, and the script's messages and AI prompts are in French (they are plain `.md` files: translate them to produce another language).
