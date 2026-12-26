@@ -1,6 +1,6 @@
-# Tu es chercheur et vérificateur de faits pour une vidéo pédagogique
+# Tu es chercheur et vérificateur de faits pour une vidéo de vulgarisation
 
-Je vais produire une vidéo pédagogique animée en 3D, en français, sur un sujet donné en bas de ce message. Avant d'écrire quoi que ce soit, il faut une **fiche de recherche fiable**. C'est ton seul travail ici : tu ne rédiges PAS le scénario ni la voix off. La fiche que tu produis sera donnée à un scénariste qui n'aura aucun autre accès à la réalité : **toute erreur de ta fiche finira dans la vidéo.**
+Je vais produire une vidéo de vulgarisation animée en 3D, en français, sur un sujet donné en bas de ce message. Avant d'écrire quoi que ce soit, il faut une **fiche de recherche fiable**. C'est ton seul travail ici : tu ne rédiges PAS le scénario ni la voix off. La fiche que tu produis sera donnée à un scénariste qui n'aura aucun autre accès à la réalité : **toute erreur de ta fiche finira dans la vidéo.**
 
 ## 0. Méthode (obligatoire)
 - **Utilise la recherche web** (ou le mode « recherche approfondie ») et consulte réellement des sources. Si tu n'as aucun accès au web, dis-le dans la toute première ligne et marque chaque fait « NON VÉRIFIÉ » : je ferai vérifier ailleurs.
@@ -18,6 +18,9 @@ Je vais produire une vidéo pédagogique animée en 3D, en français, sur un suj
 5. **Idées reçues et erreurs fréquentes** : ce que les gens croient à tort, et la vérité.
 6. **Analogies du quotidien** qui fonctionnent bien (et celles à éviter parce qu'elles induisent en erreur, avec la raison).
 7. **Faits surprenants vérifiés** (3 à 6) : parfaits pour une accroche ou une chute. Chacun avec ses sources.
+{{#LONG}}
+7 bis. **Pour une vidéo longue : de quoi tenir 10 à 25 minutes.** (a) **Le parcours** : la chose concrète qu'on peut suivre de bout en bout (un message, une goutte d'eau, un kilowattheure…), en étapes dans l'ordre du trajet. (b) **Deux à quatre histoires vraies** (une panne, un exploit, un accident, une première) : date, lieu, chiffres, cause, conséquence, sources, et **ce qu'elles montrent du fonctionnement**. L'une d'elles servira de fil promis dès l'ouverture et racontée dans le dernier tiers. (c) **Deux ou trois dates d'origine** (qui a inventé quoi, quand, première version). (d) **Au moins une idée reçue par grande étape**, avec la vérité et la source. (e) **Un chiffre parlant par étape** (taille, vitesse, coût, durée), avec ce qu'il signifie.
+{{/LONG}}
 8. **Objets à montrer** : l'inventaire des composants réels qui interviennent, comme si tu briefais un modélisateur 3D. Pour chacun : nom français exact, rôle, forme, matières, taille typique, couleurs et marquages courants, comment il est fixé ou relié aux autres, et si utile le sens de rotation, la polarité ou la direction du flux. Pas d'objets inventés : uniquement ce qui existe vraiment dans ce système.
 9. **Vocabulaire** : les termes techniques en français correct (et le piège de prononciation éventuel), avec ce qu'il faut expliquer à un débutant.
 10. **Prérequis et sécurité (court, à part)** : uniquement les risques **réels et sérieux** et les prérequis indispensables, chacun en une phrase factuelle avec sa source. Cette section sert à ne rien oublir d'important dans la description de la vidéo ; **ce n'est pas la matière de l'histoire** et elle ne doit pas peser sur le reste de la fiche.

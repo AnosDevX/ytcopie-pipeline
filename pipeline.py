@@ -46,6 +46,7 @@ STYLE_DIR = HERE / "style"   # STYLE.md + ref/*.jpg : le look 3D imposé à tous
 PROMPT_RECHERCHE = HERE / "PROMPT_RECHERCHE.md"   # mode « sujet » : fiche de recherche vérifiée
 PROMPT_SCENARIO = HERE / "PROMPT_SCENARIO.md"     # mode « sujet » : voix off + storyboard + bible + META
 PROMPT_META = HERE / "PROMPT_META.md"             # règles titre/description/tags, communes aux deux modes
+WORDS_PER_SEC_LONG = 2.8   # vidéo horizontale longue : débit plus lent, le spectateur apprend (références : 2,7 à 2,85)
 WORDS_PER_SEC = 3.2   # débit moyen d'une voix off française de synthèse (3,2 à 3,5 mots/s)
 HARNESS_VERSION = "3"  # à incrémenter quand les correctifs du harnais changent les vidéos produites
 WHISPER_MODEL = "base"
@@ -566,14 +567,22 @@ def pick_block(text, name, keep):
     return re.sub(r"\{\{#%s\}\}\n?.*?\{\{/%s\}\}\n?" % (name, name), "", text, flags=re.S)
 
 
-def read_prompt(path, **extra):
-    """Lit un prompt et y insère les règles META communes (+ le débit de la voix)."""
+def rate_for(project):
+    """Débit de voix visé (mots/s) : plus lent pour une vidéo horizontale (longue) que pour un Short."""
+    return WORDS_PER_SEC if video_info(project).get("VERTICAL") == "1" else WORDS_PER_SEC_LONG
+
+
+def read_prompt(path, vertical=None, rate=None):
+    """Lit un prompt et y insère les règles META communes, le débit de la voix et les blocs propres au format
+    ({{#SHORT}} pour un Short vertical, {{#LONG}} pour une vidéo horizontale)."""
     if not path.exists():
         raise SystemExit(f"Prompt introuvable : {path}")
     text = path.read_text(encoding="utf-8")
     if "{{META}}" in text:
         text = text.replace("{{META}}", PROMPT_META.read_text(encoding="utf-8").strip())
-    text = text.replace("{{RATE}}", f"{WORDS_PER_SEC:g}".replace(".", ","))
+    if vertical is not None:
+        text = pick_block(pick_block(text, "SHORT", vertical), "LONG", not vertical)
+    text = text.replace("{{RATE}}", f"{rate or WORDS_PER_SEC:g}".replace(".", ","))
     return text
 
 
@@ -581,11 +590,12 @@ def params_block(project):
     info = video_info(project)
     vertical = info.get("VERTICAL") == "1"
     dur = int(info.get("DUREE", "120"))
-    rate = f"{WORDS_PER_SEC:g}".replace(".", ",")
+    wps = rate_for(project)
+    rate = f"{wps:g}".replace(".", ",")
     return (f"SUJET : {info.get('TITLE', '?')}\n"
             f"FORMAT : {'SHORT vertical 9:16' if vertical else 'vidéo horizontale 16:9'}\n"
             f"DURÉE VISÉE : {dur} secondes ({dur // 60} min {dur % 60:02d} s)\n"
-            f"NOMBRE TOTAL DE MOTS DE VOIX OFF VISÉ : environ {round(dur * WORDS_PER_SEC)} "
+            f"NOMBRE TOTAL DE MOTS DE VOIX OFF VISÉ : environ {round(dur * wps)} "
             f"(débit {rate} mots par seconde)\n"
             f"NIVEAU DE DÉTAIL DU STORYBOARD : {'MAXIMUM' if info.get('DETAIL', 'max') == 'max' else 'NORMAL (économique)'}\n")
 
@@ -603,7 +613,7 @@ def answer_file(project, stem):
 
 def need_research(project):
     out = project / "A_rechercher.txt"
-    text = read_prompt(PROMPT_RECHERCHE) + "\n\n---\nSUJET À RECHERCHER\n\n" + params_block(project)
+    text = read_prompt(PROMPT_RECHERCHE, vertical=vertical_of(project)) + "\n\n---\nSUJET À RECHERCHER\n\n" + params_block(project)
     if not out.exists() or out.read_text(encoding="utf-8") != text:
         out.write_text(text, encoding="utf-8")
     todo("Etape 2a - La recherche (avec une IA connectee au web)",
@@ -621,7 +631,7 @@ def need_scenario(project):
     style = STYLE_DIR / "STYLE.md"
     out = project / "A_ecrire.txt"
     out.write_text(
-        read_prompt(PROMPT_SCENARIO) + "\n\n---\nPARAMÈTRES\n\n" + params_block(project) +
+        read_prompt(PROMPT_SCENARIO, vertical=vertical_of(project), rate=rate_for(project)) + "\n\n---\nPARAMÈTRES\n\n" + params_block(project) +
         "\n---\nFICHE DE RECHERCHE (vérifiée : c'est ta seule source de faits)\n\n" + research +
         "\n\n---\nSTYLE VISUEL IMPOSÉ (les images de référence citées dans ce texte ne te sont pas fournies : "
         "fie-toi à la description)\n\n" + (style.read_text(encoding="utf-8") if style.exists() else "(non fourni)") + "\n",
@@ -674,7 +684,7 @@ def sync_scenario(project):
             raise SystemExit(f"scenario.txt : chapitre {cid} : aucun beat « ### B1 — « premiers mots » » trouve.")
         words = len(voice.split())
         total_words += words
-        est = words / WORDS_PER_SEC
+        est = words / rate_for(project)
         flag = "" if abs(est - target) <= 0.2 * target else "   <-- loin de la duree visee"
         print(f"    {cid} : {words:3d} mots ~{est:4.0f} s (vise {target:.0f} s), {len(beats)} beats{flag}")
         if "|" in voice or "[[" in voice:
@@ -1807,7 +1817,7 @@ def run_project(project, options):
              ["Pour chaque chapitre ci-dessous : ouvre son  voice.txt , genere l'audio avec ta synthese vocale "
               "(ElevenLabs...), et enregistre-le sous le nom  voice.mp3  dans le MEME dossier.",
               *[f"{w}   ->   {project / 'chapters' / w.split()[0]}" for w in waiting]],
-             note="le debit ideal est d'environ 3 mots par seconde ; une voix trop differente change la duree de la video.")
+             note=("le debit ideal est d'environ 3 mots par seconde" if vertical_of(project) else "pour une video longue, un debit un peu plus lent est ideal (environ 2,8 a 3 mots par seconde)") + " ; une voix trop differente change la duree de la video.")
     print("\n  Tous les chapitres sont prets : chapters/<chapitre>/<chapitre>_packet.zip")
     print("  (a donner a une IA pour qu'elle cree le kit d'animation du chapitre)\n")
 

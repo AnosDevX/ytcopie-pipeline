@@ -1,6 +1,6 @@
 # LIS CE FICHIER EN PREMIER — Réalisation du chapitre {cid}
 
-Tu reçois un « packet » : tout ce qu'il faut pour réaliser **le chapitre {cid}** d'une vidéo pédagogique animée en 3D (Three.js), en français, du projet « {projet} ». Tu n'as rien d'autre à demander : lis ce fichier en entier, puis exécute-le de bout en bout et livre **`{cid}_kit.zip`** (un kit de rendu complet). Tu ne rends pas la vidéo finale : elle sera rendue sur le PC de l'utilisateur.
+Tu reçois un « packet » : tout ce qu'il faut pour réaliser **le chapitre {cid}** d'une vidéo de vulgarisation animée en 3D (Three.js), en français, du projet « {projet} ». Tu n'as rien d'autre à demander : lis ce fichier en entier, puis exécute-le de bout en bout et livre **`{cid}_kit.zip`** (un kit de rendu complet). Tu ne rends pas la vidéo finale : elle sera rendue sur le PC de l'utilisateur.
 
 Tu es à la fois directeur technique, expert du sujet traité et réalisateur 3D Three.js autonome.
 
