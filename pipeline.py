@@ -271,6 +271,65 @@ def vertical_of(project):
     return is_vertical(project / "source" / "source_video.mp4")
 
 
+BRIEF_TEMPLATE = """# DESCRIPTION DE TA VIDEO  (les lignes qui commencent par # sont ignorees)
+#
+# Ecris ici, avec tes mots, ce que tu veux dans CETTE video. Plus c'est precis, plus le resultat te ressemble.
+# Tu peux parler de :
+#   - ce que tu veux montrer ou expliquer, et dans quel ordre
+#   - a qui tu t'adresses (debutants, bricoleurs, professionnels...)
+#   - comment la video COMMENCE et comment elle SE TERMINE
+#   - ce qu'il faut absolument inclure (dimensionnements, prix, cas particulier...) ou eviter
+#   - le ton voulu (serieux, leger...)
+#
+# Exemple :
+#   Je veux montrer comment on rend une maison isolee autonome en electricite, en la construisant
+#   piece par piece : la cabane, les panneaux sur le toit, le regulateur, les batteries, l'onduleur,
+#   les cables et les protections. On montre comment dimensionner (combien de panneaux et de batteries
+#   selon la consommation), l'hiver et le budget. La video commence par la cabane allumee en pleine nuit,
+#   et se termine en revenant sur cette image.
+#
+# Ecris ta description sous cette ligne, puis ENREGISTRE le fichier (Ctrl+S) :
+
+"""
+
+
+def read_brief(project):
+    """Description libre de la video (brief.txt, lignes # ignorees). Chaine vide s'il n'y en a pas."""
+    f = project / "brief.txt"
+    if not f.exists():
+        return ""
+    lines = [l.rstrip() for l in f.read_text(encoding="utf-8-sig", errors="replace").splitlines() if not l.lstrip().startswith("#")]
+    return "\n".join(lines).strip()
+
+
+def ask_brief(project):
+    """Question 4 : l'utilisateur decrit ce qu'il veut dans la video (facultatif)."""
+    print("\n  Question 4 sur 4  -  Ce que tu veux dans cette video (facultatif, tres utile)\n"
+          "       Decris en quelques phrases ce que tu veux montrer, a qui tu t'adresses, comment la video\n"
+          "       commence et comment elle se termine, ce qu'il faut absolument inclure (prix, dimensionnement...).\n"
+          "       Plus c'est precis, plus la video te ressemble.\n"
+          "       1 = Je l'ecris maintenant (un fichier texte s'ouvre)\n"
+          "       2 = Pas de description, l'IA choisit l'angle   <- par defaut\n")
+    if input("  Ton choix [2]  > ").strip() != "1":
+        return
+    f = project / "brief.txt"
+    if not f.exists():
+        f.write_text(BRIEF_TEMPLATE, encoding="utf-8")
+    try:
+        if os.name == "nt":
+            os.startfile(str(f))
+        else:
+            raise OSError
+        print("\n  Le fichier s'est ouvert : ecris ta description, ENREGISTRE (Ctrl+S) et reviens ici.")
+    except OSError:
+        print(f"\n  Ouvre ce fichier, ecris ta description et enregistre-le :\n      {f}")
+    input("  Quand c'est enregistre, appuie sur ENTREE  > ")
+    brief = read_brief(project)
+    print(f"  >> Description notee ({len(brief.split())} mots)." if brief else "  >> Fichier vide : l'IA choisira l'angle.")
+    if len(brief) > 4000:
+        print("  ! Elle est tres longue : les points les plus importants doivent venir en premier.")
+
+
 def step_subject(subject):
     """Crée (ou reprend) le projet d'un sujet : demande le format et la durée visée une seule fois."""
     project = BASE / f"YTCP_{clean_title(subject)}"
@@ -281,21 +340,22 @@ def step_subject(subject):
         (project / sub).mkdir(parents=True, exist_ok=True)
     if not info_file.exists():
         print(f"\n{LINE}\n  NOUVEAU PROJET : {subject}\n{LINE}")
-        print("\n  Question 1 sur 3  -  Format de la video\n"
+        print("\n  Question 1 sur 4  -  Format de la video\n"
               "       1 = Short vertical 9:16 (YouTube Shorts, TikTok)   <- par defaut\n"
               "       2 = Video horizontale 16:9\n")
         vertical = input("  Ton choix [1]  > ").strip() != "2"
         default = 120 if vertical else 480
-        print("\n  Question 2 sur 3  -  Duree visee, en secondes\n"
+        print("\n  Question 2 sur 4  -  Duree visee, en secondes\n"
               f"       conseil : 60 a 120 pour un Short, 300 a 900 pour une video horizontale\n")
         raw = input(f"  Ta duree [{default}]  > ").strip()
         duration = int(raw) if raw.isdigit() and 15 <= int(raw) <= 1800 else default
-        print("\n  Question 3 sur 3  -  Niveau de detail du storyboard\n"
+        print("\n  Question 3 sur 4  -  Niveau de detail du storyboard\n"
               "       1 = Normal   : economique, conseille pour un premier essai   <- par defaut\n"
               "       2 = Maximum  : le plus precis, plus long a ecrire et a animer (consomme plus de jetons)\n")
         detail = "max" if input("  Ton choix [1]  > ").strip() == "2" else "normal"
         info_file.write_text(f"TITLE={subject}\nCHANNEL=\nURL=\nVERTICAL={int(vertical)}\nMODE=sujet\nDUREE={duration}\n"
                              f"DETAIL={detail}\n", encoding="utf-8")
+        ask_brief(project)
         print("\n  C'est note. (Tu pourras changer le niveau de detail avant l'etape scenario :\n"
               "   ligne DETAIL= du fichier source/video_info.txt du projet, puis relance.)")
     print(f"\n  Dossier du projet :  {project}")
@@ -586,6 +646,14 @@ def read_prompt(path, vertical=None, rate=None):
     return text
 
 
+def brief_block(project):
+    brief = read_brief(project)
+    if not brief:
+        return ""
+    return ("\nCONSIGNES DE L'AUTEUR (ce que je veux dans CETTE vidéo : à suivre en priorité, voir la section « Consignes de l'auteur » plus haut) :\n"
+            + brief + "\n")
+
+
 def params_block(project):
     info = video_info(project)
     vertical = info.get("VERTICAL") == "1"
@@ -597,7 +665,8 @@ def params_block(project):
             f"DURÉE VISÉE : {dur} secondes ({dur // 60} min {dur % 60:02d} s)\n"
             f"NOMBRE TOTAL DE MOTS DE VOIX OFF VISÉ : environ {round(dur * wps)} "
             f"(débit {rate} mots par seconde)\n"
-            f"NIVEAU DE DÉTAIL DU STORYBOARD : {'MAXIMUM' if info.get('DETAIL', 'max') == 'max' else 'NORMAL (économique)'}\n")
+            f"NIVEAU DE DÉTAIL DU STORYBOARD : {'MAXIMUM' if info.get('DETAIL', 'max') == 'max' else 'NORMAL (économique)'}\n"
+            + brief_block(project))
 
 
 def answer_file(project, stem):

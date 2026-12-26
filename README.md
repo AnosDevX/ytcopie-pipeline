@@ -67,7 +67,7 @@ python pipeline.py
 Le script te demande ce que tu veux faire :
 
 - **A. Refaire une vidéo YouTube en français** : colle son lien.
-- **B. Créer une vidéo à partir d'un sujet** : écris le sujet (ex. `comment fonctionne un moteur électrique`), puis choisis format, durée et niveau de détail.
+- **B. Créer une vidéo à partir d'un sujet** : écris le sujet (ex. `comment fonctionne un moteur électrique`), puis choisis format, durée et niveau de détail. Tu peux aussi **décrire en quelques phrases ce que tu veux dans la vidéo** (ce que tu veux montrer, comment elle commence et se termine, les prix ou dimensionnements à inclure…) : un fichier `brief.txt` s'ouvre, et l'IA en tient compte en priorité. Pour un projet déjà créé, crée toi-même `brief.txt` dans son dossier.
 - **C. Reprendre un projet** : tape son numéro.
 
 Les projets sont créés dans le dossier `projects/` (modifiable avec la variable d'environnement `YTCP_PROJECTS`). Rendu plus rapide avec une carte NVIDIA : `python pipeline.py --workers 6 --encoder nvenc`.
@@ -173,7 +173,7 @@ python pipeline.py
 It asks what you want to do:
 
 - **A. Redo a YouTube video in French**: paste its link.
-- **B. Create a video from a topic**: type the topic (e.g. `how an electric motor works`), then choose format, duration and level of detail.
+- **B. Create a video from a topic**: type the topic (e.g. `how an electric motor works`), then choose format, duration and level of detail. You can also **describe in a few sentences what you want in the video** (what to show, how it starts and ends, prices or sizing to include…): a `brief.txt` file opens and the AI follows it first. For an existing project, just create `brief.txt` in its folder.
 - **C. Resume a project**: type its number.
 
 Projects are created in the `projects/` folder (change with the `YTCP_PROJECTS` environment variable). Faster rendering with an NVIDIA GPU: `python pipeline.py --workers 6 --encoder nvenc`.

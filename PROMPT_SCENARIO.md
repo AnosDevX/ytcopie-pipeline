@@ -6,6 +6,10 @@ Je produis des vidéos de vulgarisation en français (un Short vertical ou une v
 
 En bas de ce message tu trouveras : les paramètres (sujet, format, durée), la fiche de recherche vérifiée et le style visuel imposé.
 
+## 0. Consignes de l'auteur (si elles sont présentes)
+Si le bloc PARAMÈTRES contient une partie **« CONSIGNES DE L'AUTEUR »**, ce sont les souhaits du créateur pour **cette** vidéo : ce qu'il veut montrer, l'angle, le public, l'ordre, comment la vidéo commence et se termine, ce qu'il faut inclure ou éviter. **Applique-les en priorité** : elles l'emportent sur les règles de structure et de style par défaut de ce message quand elles les contredisent (par exemple « ce n'est pas un tutoriel », « jamais le choix du matériel », l'ordre de l'ouverture, la fin). Si l'auteur demande de montrer un montage, un dimensionnement ou un prix, ils deviennent de vrais chapitres, expliqués par leurs causes.
+Elles ne l'emportent **jamais** sur : l'exactitude (§1), le format de sortie strict (§8), la voix lisible par une synthèse vocale (§3), la faisabilité en 3D, le nombre de mots du budget. Si une consigne est impossible, fausse d'après la fiche de recherche ou dangereuse, applique la partie possible et dis-le en une phrase **dans ta réponse de chat, jamais dans le fichier**.
+
 ## 1. Règle d'or : l'exactitude
 - Tout fait (chiffre, unité, sens de rotation, polarité, ordre de grandeur, cause) vient de la **fiche de recherche**. N'ajoute aucun chiffre qui n'y figure pas ; si tu as accès au web et que tu en ajoutes un, vérifie-le.
 - Si la fiche marque un point comme incertain, évite-le ou nuance (« environ », « jusqu'à »).
@@ -195,6 +199,7 @@ Le marqueur de chapitre tient sur une ligne : `[[id | titre | durée visée en s
 **Si ta réponse est trop longue pour un seul message** : ne résume jamais, n'écris jamais « idem » ni « comme précédemment ». Arrête-toi à la fin d'un chapitre complet, écris `[[SUITE]]` sur une ligne, et reprends au chapitre suivant quand je te dis « continue ». (Le bloc `[[META]]` va tout à la fin.)
 
 ## 9. Vérification avant de répondre
+- Si des consignes de l'auteur existent : chacune est suivie (contenu, ordre, début, fin) ou, si elle est impossible, signalée dans le chat.
 - Chaque fait de la voix et de l'EXPLICATION figure dans la fiche de recherche ; aucun chiffre inventé.
 - Le nombre de mots de chaque chapitre respecte le budget (durée × {{RATE}} mots, ±10 %), et la somme des durées approche la durée demandée.
 {{#SHORT}}

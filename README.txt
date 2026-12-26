@@ -73,6 +73,9 @@ DETAIL DES ACTIONS MANUELLES
     - il cree A_traduire.txt : copie TOUT son contenu dans une IA ; elle te rend un
       fichier traduction.txt, a mettre dans le dossier du projet. Relis la traduction avant de continuer.
   Mode B (sujet)
+    - le programme te propose de DECRIRE ce que tu veux dans la video (ce que tu veux montrer, comment
+      elle commence et se termine, prix ou dimensionnements a inclure) : un fichier brief.txt s'ouvre.
+      Pour un projet deja cree, cree toi-meme brief.txt dans son dossier : l'IA en tient compte en priorite.
     - il cree A_rechercher.txt : copie TOUT dans une IA AVEC RECHERCHE WEB ACTIVEE ; l'IA te
       rend un fichier recherche.md, a mettre dans le dossier du projet.
     - puis il cree A_ecrire.txt : copie TOUT dans une IA (la plus puissante) ; elle te rend
@@ -207,6 +210,9 @@ DETAIL OF THE MANUAL ACTIONS
     - it creates A_traduire.txt: copy ALL its content into an AI; it gives you a file
       traduction.txt, to put in the project folder. Re-read the translation before going on.
   Mode B (topic)
+    - the program offers to DESCRIBE what you want in the video (what to show, how it starts and ends,
+      prices or sizing to include): a brief.txt file opens. For an existing project, create brief.txt
+      in its folder yourself: the AI follows it first.
     - it creates A_rechercher.txt: copy ALL of it into an AI WITH WEB SEARCH ON; the AI gives
       you a file recherche.md, to put in the project folder.
     - then it creates A_ecrire.txt: copy ALL of it into an AI (the most powerful one); it gives

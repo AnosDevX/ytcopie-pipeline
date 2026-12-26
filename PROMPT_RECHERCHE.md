@@ -10,6 +10,9 @@ Je vais produire une vidéo de vulgarisation animée en 3D, en français, sur un
 - Pour une donnée qui peut changer, indique l'année de la source.
 - Si une idée populaire est fausse ou simplifiée à l'excès, dis-le clairement (§5) plutôt que de la reprendre.
 
+## 0 bis. Consignes de l'auteur (si elles sont présentes)
+Si le bloc PARAMÈTRES (en bas) contient **« CONSIGNES DE L'AUTEUR »**, elles disent ce que la vidéo doit montrer. **Oriente ta recherche en priorité vers ces points** (par exemple : méthodes de dimensionnement avec leurs formules et un exemple chiffré, prix par poste avec leur date, comportement en hiver, normes ou protections), en plus du contenu habituel ci-dessous. Garde tes deux sources par chiffre.
+
 ## 1. Contenu de la fiche (dans cet ordre exact, en markdown, titres `##`)
 1. **Cadrage** : le sujet en 3 phrases ; le public visé (curieux sans connaissances préalables) ; l'angle le plus intéressant pour une vidéo de la durée indiquée, plus 2 angles alternatifs ; ce qu'il faut volontairement laisser de côté pour tenir dans la durée. **L'angle est ce qui rend le sujet fascinant à comprendre** (un mécanisme, un paradoxe, un résultat surprenant), **jamais** la sécurité, les précautions, le choix du matériel ou la préparation : ces points existent, mais ils ne sont pas l'histoire (ils vont au point 10).
 2. **Fonctionnement pas à pas** : la chaîne de causes et d'effets, en étapes numérotées. Pour chaque étape : ce qui se passe, **pourquoi**, avec quelles valeurs. C'est la partie la plus importante : elle doit être rigoureuse et complète.
