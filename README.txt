@@ -75,6 +75,8 @@ DETAIL DES ACTIONS MANUELLES
   Mode B (sujet)
     - le programme te propose de DECRIRE ce que tu veux dans la video (ce que tu veux montrer, comment
       elle commence et se termine, prix ou dimensionnements a inclure) : un fichier brief.txt s'ouvre.
+      Tu choisis aussi le TYPE de video : explication (comment ca marche) ou installation pas a pas (un chantier
+      suivi de bout en bout, sans histoires ni explication du fonctionnement interne).
       Pour un projet deja cree, cree toi-meme brief.txt dans son dossier : l'IA en tient compte en priorite.
     - il cree A_rechercher.txt : copie TOUT dans une IA AVEC RECHERCHE WEB ACTIVEE ; l'IA te
       rend un fichier recherche.md, a mettre dans le dossier du projet.

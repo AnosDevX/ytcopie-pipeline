@@ -192,7 +192,7 @@ def doctor():
                             "import os\nwith sync_playwright() as p:\n    print(os.path.exists(p.chromium.executable_path))"],
                            capture_output=True, text=True)
         line(r.stdout.strip().endswith("True"), "navigateur Chromium de Playwright", "playwright install chromium")
-    for f in (KIT_BASE / "render_frames.py", KIT_BASE / "assemble.py", KIT_BASE / "vendor" / "three" / "three.module.js",
+    for f in (KIT_BASE / "render_frames.py", KIT_BASE / "assemble.py", KIT_BASE / "vendor" / "three" / "three.module.js", KIT_BASE / "js" / "kitlib.js", KIT_BASE / "js" / "parts.js", KIT_BASE / "sounds.py",
               PROMPT_FILE, PROMPT_RECHERCHE, PROMPT_SCENARIO, PROMPT_META, REALISATION_FILE, STYLE_DIR / "STYLE.md"):
         line(f.exists(), f"fichier {f.relative_to(HERE).as_posix()}", "re-telecharge le projet complet")
     print(f"\n  Tes projets seront dans :  {BASE}\n  (change-le avec la variable d'environnement YTCP_PROJECTS)\n")
@@ -288,6 +288,12 @@ BRIEF_TEMPLATE = """# DESCRIPTION DE TA VIDEO  (les lignes qui commencent par # 
 #   selon la consommation), l'hiver et le budget. La video commence par la cabane allumee en pleine nuit,
 #   et se termine en revenant sur cette image.
 #
+# Autre exemple (type installation) :
+#   Notre maison est trop loin de la ville, mais on veut de l'electricite comme en ville. Le soleil est notre
+#   meilleure source : on monte 3 panneaux de 455 W sur le toit, d'abord les fixations. Maintenant qu'on produit,
+#   il faut stocker : on construit la petite cabane des batteries... On ne veut aucune explication de l'interieur
+#   des panneaux ou des batteries, aucune histoire : juste le chantier.
+#
 # Ecris ta description sous cette ligne, puis ENREGISTRE le fichier (Ctrl+S) :
 
 """
@@ -304,7 +310,7 @@ def read_brief(project):
 
 def ask_brief(project):
     """Question 4 : l'utilisateur decrit ce qu'il veut dans la video (facultatif)."""
-    print("\n  Question 4 sur 4  -  Ce que tu veux dans cette video (facultatif, tres utile)\n"
+    print("\n  Question 5 sur 5  -  Ce que tu veux dans cette video (facultatif, tres utile)\n"
           "       Decris en quelques phrases ce que tu veux montrer, a qui tu t'adresses, comment la video\n"
           "       commence et comment elle se termine, ce qu'il faut absolument inclure (prix, dimensionnement...).\n"
           "       Plus c'est precis, plus la video te ressemble.\n"
@@ -340,21 +346,26 @@ def step_subject(subject):
         (project / sub).mkdir(parents=True, exist_ok=True)
     if not info_file.exists():
         print(f"\n{LINE}\n  NOUVEAU PROJET : {subject}\n{LINE}")
-        print("\n  Question 1 sur 4  -  Format de la video\n"
+        print("\n  Question 1 sur 5  -  Format de la video\n"
               "       1 = Short vertical 9:16 (YouTube Shorts, TikTok)   <- par defaut\n"
               "       2 = Video horizontale 16:9\n")
         vertical = input("  Ton choix [1]  > ").strip() != "2"
         default = 120 if vertical else 480
-        print("\n  Question 2 sur 4  -  Duree visee, en secondes\n"
+        print("\n  Question 2 sur 5  -  Duree visee, en secondes\n"
               f"       conseil : 60 a 120 pour un Short, 300 a 900 pour une video horizontale\n")
         raw = input(f"  Ta duree [{default}]  > ").strip()
         duration = int(raw) if raw.isdigit() and 15 <= int(raw) <= 1800 else default
-        print("\n  Question 3 sur 4  -  Niveau de detail du storyboard\n"
+        print("\n  Question 3 sur 5  -  Niveau de detail du storyboard\n"
               "       1 = Normal   : economique, conseille pour un premier essai   <- par defaut\n"
               "       2 = Maximum  : le plus precis, plus long a ecrire et a animer (consomme plus de jetons)\n")
         detail = "max" if input("  Ton choix [1]  > ").strip() == "2" else "normal"
+        print("\n  Question 4 sur 5  -  Type de video\n"
+              "       1 = Explication : on montre comment ca marche, avec des histoires et des idees recues   <- par defaut\n"
+              "       2 = Installation pas a pas : on suit un chantier de bout en bout (materiel, ordre, branchements),\n"
+              "           sans expliquer le fonctionnement interne ni raconter d'histoires\n")
+        kind = "installation" if input("  Ton choix [1]  > ").strip() == "2" else "explication"
         info_file.write_text(f"TITLE={subject}\nCHANNEL=\nURL=\nVERTICAL={int(vertical)}\nMODE=sujet\nDUREE={duration}\n"
-                             f"DETAIL={detail}\n", encoding="utf-8")
+                             f"DETAIL={detail}\nTYPE={kind}\n", encoding="utf-8")
         ask_brief(project)
         print("\n  C'est note. (Tu pourras changer le niveau de detail avant l'etape scenario :\n"
               "   ligne DETAIL= du fichier source/video_info.txt du projet, puis relance.)")
@@ -632,7 +643,12 @@ def rate_for(project):
     return WORDS_PER_SEC if video_info(project).get("VERTICAL") == "1" else WORDS_PER_SEC_LONG
 
 
-def read_prompt(path, vertical=None, rate=None):
+def install_of(project):
+    """Vidéo d'installation pas à pas (TYPE=installation) plutôt que d'explication du fonctionnement."""
+    return video_info(project).get("TYPE") == "installation"
+
+
+def read_prompt(path, vertical=None, rate=None, install=None):
     """Lit un prompt et y insère les règles META communes, le débit de la voix et les blocs propres au format
     ({{#SHORT}} pour un Short vertical, {{#LONG}} pour une vidéo horizontale)."""
     if not path.exists():
@@ -642,6 +658,8 @@ def read_prompt(path, vertical=None, rate=None):
         text = text.replace("{{META}}", PROMPT_META.read_text(encoding="utf-8").strip())
     if vertical is not None:
         text = pick_block(pick_block(text, "SHORT", vertical), "LONG", not vertical)
+    if install is not None:
+        text = pick_block(pick_block(text, "INSTALL", install), "EXPLIC", not install)
     text = text.replace("{{RATE}}", f"{rate or WORDS_PER_SEC:g}".replace(".", ","))
     return text
 
@@ -665,6 +683,7 @@ def params_block(project):
             f"DURÉE VISÉE : {dur} secondes ({dur // 60} min {dur % 60:02d} s)\n"
             f"NOMBRE TOTAL DE MOTS DE VOIX OFF VISÉ : environ {round(dur * wps)} "
             f"(débit {rate} mots par seconde)\n"
+            f"TYPE DE VIDÉO : {'INSTALLATION pas à pas (un chantier du début à la fin, sans explication du fonctionnement interne)' if install_of(project) else 'EXPLICATION de comment ça marche'}\n"
             f"NIVEAU DE DÉTAIL DU STORYBOARD : {'MAXIMUM' if info.get('DETAIL', 'max') == 'max' else 'NORMAL (économique)'}\n"
             + brief_block(project))
 
@@ -682,7 +701,7 @@ def answer_file(project, stem):
 
 def need_research(project):
     out = project / "A_rechercher.txt"
-    text = read_prompt(PROMPT_RECHERCHE, vertical=vertical_of(project)) + "\n\n---\nSUJET À RECHERCHER\n\n" + params_block(project)
+    text = read_prompt(PROMPT_RECHERCHE, vertical=vertical_of(project), install=install_of(project)) + "\n\n---\nSUJET À RECHERCHER\n\n" + params_block(project)
     if not out.exists() or out.read_text(encoding="utf-8") != text:
         out.write_text(text, encoding="utf-8")
     todo("Etape 2a - La recherche (avec une IA connectee au web)",
@@ -700,7 +719,7 @@ def need_scenario(project):
     style = STYLE_DIR / "STYLE.md"
     out = project / "A_ecrire.txt"
     out.write_text(
-        read_prompt(PROMPT_SCENARIO, vertical=vertical_of(project), rate=rate_for(project)) + "\n\n---\nPARAMÈTRES\n\n" + params_block(project) +
+        read_prompt(PROMPT_SCENARIO, vertical=vertical_of(project), rate=rate_for(project), install=install_of(project)) + "\n\n---\nPARAMÈTRES\n\n" + params_block(project) +
         "\n---\nFICHE DE RECHERCHE (vérifiée : c'est ta seule source de faits)\n\n" + research +
         "\n\n---\nSTYLE VISUEL IMPOSÉ (les images de référence citées dans ce texte ne te sont pas fournies : "
         "fie-toi à la description)\n\n" + (style.read_text(encoding="utf-8") if style.exists() else "(non fourni)") + "\n",
@@ -1206,6 +1225,10 @@ def fill_harness(root):
         if not src.is_file():
             continue
         dst = root / src.relative_to(KIT_BASE)
+        if dst.exists() and dst.name in ("kitlib.js", "parts.js", "sounds.py"):   # la bibliotheque fournie fait foi : on la remet a jour
+            if dst.read_bytes() != src.read_bytes():
+                shutil.copy2(src, dst)
+            continue
         if dst.exists() and dst.name != "render_frames.py":
             continue
         if dst.exists() and '"--res"' in dst.read_text(encoding="utf-8", errors="ignore"):
@@ -1230,6 +1253,14 @@ COMMON_FIXES = {
         ('":measured_thresh={input_thresh}:offset={target_offset}:linear=true").format(**m) + f",aresample={SR},apad"',
          '":measured_thresh={input_thresh}:offset={target_offset}:linear=true").format(**m) + f",alimiter=limit=0.84:level=disabled,aresample={SR},apad"'),
         ('abs(float(loud["input_i"]) + 14) <= 1.0', 'abs(float(loud["input_i"]) + 12) <= 1.0'),
+        ('    for kind, at in T["sfx"]:\n        make, gain, offset = kinds[kind]\n',
+         '    for kind, at in T["sfx"]:\n        if kind not in kinds:\n            continue   # son naturel : gere par sounds.py\n        make, gain, offset = kinds[kind]\n'),
+        ('    sfx = build_sfx()\n',
+         '    sfx, beds = build_sfx(), None\n    try:\n        import sounds   # bruitages naturels et ambiances (sounds.py)\n        sfx, beds = sounds.merge(sfx, T, N)\n    except ImportError:\n        pass\n'),
+        ('    loud = np.percentile(active, 90)  # niveau des événements\n',
+         '    loud = np.percentile(active, 90) if len(active) else 1.0  # niveau des événements\n'),
+        ('    sfx *= gain[:, None]\n    out = sfx + voice[:, None]\n',
+         '    sfx *= gain[:, None]\n    if beds is not None:   # ambiances continues (oiseaux, vent, pluie…) : sous la voix, en dessous des bruitages\n        sfx += beds * voice_level * 10 ** (-sounds.BED_DB / 20) * gain[:, None]\n    out = sfx + voice[:, None]\n'),
     ],
 }
 

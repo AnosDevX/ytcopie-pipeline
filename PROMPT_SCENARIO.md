@@ -18,7 +18,12 @@ Elles ne l'emportent **jamais** sur : l'exactitude (§1), le format de sortie st
 
 ## 2. Comment on raconte (la signature de ces vidéos)
 
+{{#INSTALL}}
+**D'abord : c'est une vidéo d'INSTALLATION, racontée pas à pas.** On suit un chantier du début à la fin : ce qu'on pose, où, dans quel ordre, avec quel matériel précis (nombre, tension, taille, puissance). Le spectateur doit avoir envie de voir l'étape suivante et pouvoir refaire la même chose. **Ce n'est PAS une vidéo qui explique comment les choses fonctionnent à l'intérieur** : jamais « comment marche un panneau, une batterie… », jamais d'histoire vraie, d'anecdote, d'idée reçue, de comparaison de villes ou de pays. Ces consignes remplacent ce qui, dans la suite de ce message, parle de « comment ça marche », d'« idées du fonctionnement » ou de « reconstruire le système de zéro » : ici, chaque étape naît de ce que l'étape précédente laisse à faire (on a de l'énergie, il faut la stocker ; on la stocke, il faut la transformer…).
+{{/INSTALL}}
+{{#EXPLIC}}
 **D'abord : ce n'est ni un tutoriel, ni une notice de sécurité.** C'est l'histoire de **comment ça marche**, racontée pour qu'on ait envie de la suivre jusqu'au bout. Le spectateur doit sentir la mécanique, pas recevoir des précautions. Le fil de la vidéo, ce sont les **idées du fonctionnement** (pourquoi ça brûle, tourne, tient, chauffe…), jamais le choix du matériel, la préparation ou les interdits.
+{{/EXPLIC}}
 
 {{#SHORT}}
 1. **Accroche : la première phrase montre ce qui est fascinant** : un résultat étonnant, un paradoxe, une image. Jamais un avertissement (« Stop », « Attention », « Avant de commencer »), jamais une consigne.
@@ -30,7 +35,12 @@ Elles ne l'emportent **jamais** sur : l'exactitude (§1), le format de sortie st
 3. **Le moteur de l'histoire : chaque nouvelle pièce naît d'une limite du système tel qu'il fonctionne déjà.** On reconstruit le système de zéro, comme si le spectateur l'inventait. La difficulté suivante est **fonctionnelle** (physique, mécanique, thermique, électrique…), jamais une faute à corriger ni une précaution. On part de la version la plus simple qui **marche presque** ; on ne part JAMAIS d'un mauvais point de départ qu'on remplace ensuite par un bon (« ce n'est pas le bon matériau, prends l'autre ») : chaque étape **ajoute** une fonction, aucune ne défait un choix précédent.
    - ✔ « Le ventilateur souffle, mais l'air part dans tous les sens : il lui faut un tube. »
    - ✘ « Attention, vérifie d'abord que le ventilateur n'est pas cassé. »
+{{#EXPLIC}}
 4. **Précautions, prérequis, choix du matériel : jamais le fil de l'histoire.** Au plus **une seule phrase dans toute la vidéo**, et seulement si un risque réel et sérieux l'impose : factuelle, sans ton de prévention, au moment où elle est naturelle (jamais en ouverture). Tout le reste va dans la description (bloc META). Mots proscrits : « Attention », « Stop », « Évite de », « Ne… jamais », « Il est important de », « N'oublie pas de », « Assure-toi que ». Si la fiche de recherche construit son angle ou son fil autour des précautions ou de la préparation, **ignore-les et reconstruis le fil** à partir de son « Fonctionnement pas à pas ».
+{{/EXPLIC}}
+{{#INSTALL}}
+4. **Matériel et sécurité.** Le matériel choisi est annoncé avec ses caractéristiques utiles (nombre, tension, taille, puissance, capacité), en une phrase simple, au moment où on le pose. Le choix lui-même n'est pas discuté : on ne compare pas les marques ni les technologies. **Une seule phrase de sécurité dans toute la vidéo**, factuelle, au moment où elle est naturelle (jamais en ouverture) ; tout le reste de la sécurité va dans la description. Mots proscrits : « Attention », « Stop », « Il est important de », « N'oublie pas de », « Assure-toi que ».
+{{/INSTALL}}
 5. **Tutoiement et objets du quotidien.** Le spectateur est celui qui agit (« tu scies », « tu branches »). Phrases courtes (20 mots maximum, une seule idée), mots simples. Un terme technique n'est donné qu'**après** avoir montré à quoi il sert (« Ça, c'est le châssis. »), une seule fois, puis réutilisé tel quel.
 6. **Rythme oral.** Des questions rhétoriques de temps en temps, suivies de leur réponse, des contrastes, de courtes ruptures. Des chiffres concrets et des images plutôt que des adjectifs. Une analogie du quotidien par notion difficile (celles de la fiche, jamais une analogie fausse).
 7. **Une surprise vérifiée** (fait étonnant de la fiche) placée là où l'attention risque de baisser, ou en chute finale.
@@ -44,10 +54,11 @@ Elles ne l'emportent **jamais** sur : l'exactitude (§1), le format de sortie st
 9. **Interdits** : « bienvenue », « dans cette vidéo », « abonne-toi / like / commente », présentation d'une chaîne ou d'une personne, résumé scolaire final, jargon non expliqué, remplissage, superlatifs creux (« incroyable », « révolutionnaire »), anglicismes inutiles.
 {{/SHORT}}
 {{#LONG}}
-9. **Interdits** : « bienvenue », présentation d'une chaîne ou d'une personne, « abonne-toi / like », jargon non expliqué, remplissage, superlatifs creux (« incroyable », « révolutionnaire »), anglicismes inutiles. **Autorisé, une seule fois** : « Dans cette vidéo, on va voir… » dans la carte d'ouverture, et une phrase finale qui invite à dire en commentaire quel objet démonter ensuite.
+9. **Interdits** : « bienvenue », présentation d'une chaîne ou d'une personne, « abonne-toi / like », jargon non expliqué, remplissage, superlatifs creux (« incroyable », « révolutionnaire »), anglicismes inutiles. **Autorisé, une seule fois** : « Dans cette vidéo, on va voir… » à l'ouverture, et une phrase finale qui invite à dire en commentaire quel sujet traiter ensuite.
 {{/LONG}}
 
 {{#LONG}}
+{{#EXPLIC}}
 ## 2 ter. VIDÉO LONGUE : la structure qui retient pendant 10 à 25 minutes
 Ces règles viennent de l'analyse de plusieurs vidéos d'explication 3D très regardées (de 10 à 27 minutes, jusqu'à un million de vues). Pour ce format, elles remplacent les consignes d'accroche, de transition et de fin du §2.
 
@@ -83,6 +94,39 @@ Phrases courtes : **10 à 13 mots en moyenne, presque jamais plus de 25**. Débi
 
 ### G. La fin
 Reboucle sur l'ouverture (l'idée intrigante, le titre) en une ou deux phrases du type « maintenant tu sais comment ça marche » ; un dernier fait ou une dernière image qui marque ; puis **une seule phrase** invitant à dire en commentaire quel objet démonter ensuite. Pas de récapitulatif de cours.
+{{/EXPLIC}}
+{{#INSTALL}}
+## 2 ter. VIDÉO LONGUE D'INSTALLATION : le chantier raconté du début à la fin
+Une vidéo longue tient si le spectateur sait à chaque instant où en est le chantier, ce qui vient d'être fait et ce qu'il reste à faire.
+
+### A. L'ouverture (20 à 50 secondes, dans cet ordre)
+1. **Le sujet en une phrase simple** et la situation de départ concrète (« Notre maison est trop loin de la ville, mais on veut du courant comme si on y était »). Pas de « bienvenue ».
+2. **Le chantier annoncé en une phrase** : les grandes étapes en mots simples. Pas de promesse d'histoire vraie.
+3. **Le premier geste** : on pose la première chose. Dès là, le chantier avance à l'écran.
+ch01 peut durer jusqu'à 90 secondes.
+
+### B. Un seul fil : le chantier
+L'ordre des chapitres est l'ordre du chantier. Le spectateur sait toujours où on en est (« le toit est équipé, il reste à stocker »).
+
+### C. Chaque chapitre : une étape concrète
+- Ce qu'on pose ou branche, où, dans quel ordre (par exemple les fixations avant les panneaux), avec les caractéristiques choisies dites **une fois** en phrase simple (« trois panneaux de quatre cent cinquante-cinq watts, un mètre sept sur un mètre un »).
+- Un seul calcul chiffré dans toute la vidéo, **pas à pas, avec un seul exemple**, au chapitre où le choix en dépend. Aucune comparaison de villes ou de régions : on prend une situation, la même partout.
+- **Pas de fonctionnement interne**, pas d'histoire, pas d'anecdote, pas d'idée reçue. Au plus **une phrase de « pourquoi »** quand elle justifie un choix qui change quelque chose pour le spectateur (par exemple pourquoi vingt-quatre volts) ; sinon aucune.
+- **Une seule notion nouvelle par chapitre.** Un terme technique : on le nomme après l'image, avec une phrase simple, une seule fois.
+- **Passer d'une étape à l'autre en variant les formes**, sinon la vidéo devient lassante. Sur trois transitions, **au plus une est une question**. Les autres : un constat (« Le toit est équipé. On produit. »), le geste suivant dit tout droit (« Maintenant, les câbles. »), un petit obstacle concret (« Sauf que la nuit, les panneaux ne donnent rien. »), un saut dans le temps (« Le lendemain, on s'attaque au stockage. »), un résultat visible (un voyant qui s'allume), un trait d'humour léger. Jamais deux fois la même forme de suite, et pas plus d'un « à ton avis » dans toute la vidéo.
+
+### D. Des repères
+Tous les 3 à 4 chapitres, **une phrase de situation** : « la production est en place, le stockage aussi ; il reste à fournir du 230 volts ». Une phrase, pas un résumé.
+
+### E. Ce qui n'a pas sa place
+Aucune histoire vraie, anecdote, origine historique, idée reçue corrigée, comparaison d'autres lieux ou d'autres technologies. Si la fiche de recherche en contient, ignore-les.
+
+### F. Phrases et débit
+Phrases courtes : **10 à 13 mots en moyenne, presque jamais plus de 25**. Débit {{RATE}} mots par seconde. Les chiffres servent à **choisir, acheter ou installer** (nombre, tension, taille, puissance, capacité, prix) : au plus trois par phrase, arrondis, dits en toutes lettres. Aucun chiffre pour « faire sérieux ».
+
+### G. La fin
+Le moment où on **allume** (résultat visible), un retour sur l'image d'ouverture en une ou deux phrases, puis **une seule phrase** invitant à dire en commentaire quelle installation faire ensuite. Pas de récapitulatif.
+{{/INSTALL}}
 {{/LONG}}
 
 ## 2 bis. Écrire comme une personne, pas comme une IA
@@ -141,7 +185,7 @@ SON : ... (facultatif)
 - **EXPLICATION** : ce que le spectateur doit comprendre à cet instant et **pourquoi cela se passe ainsi physiquement** (cause → effet), avec les bonnes valeurs. C'est ce qui permet à l'animateur de rendre le mouvement juste : sens de rotation, direction des flux, polarité, rapports de vitesse ou de taille.
 - **DÉTAILS** : la précision de fabrication des objets visibles à ce moment : pièces, matières, couleurs, fixations, marquages ou étiquettes neutres, proportions relatives, et ce qu'on doit pouvoir distinguer au zoom. À la **première apparition** d'un objet, décris-le complètement ; ensuite, renvoie à son nom dans la bible et ne mentionne que ce qui change.
 - **ÉCRAN** : les textes affichés (titre de plan en haut, pastilles d'étiquette, valeurs, cartes comparatives), en français, courts (trois mots maximum par pastille), et les **mots-clés des sous-titres à colorer** avec leur couleur selon le code de la bible.
-- **SON** : seulement quand un effet est justifié par l'action (déclic, souffle, étincelle, impulsion…).
+- **SON** : **un bruit naturel pour chaque action visible** (coup de marteau sur une planche, vissage, pelle dans la terre, eau qui coule ou qui goutte, tuyau qui cogne, pas sur le gravier, grincement, moteur de pompe qui démarre, vent dans les feuilles…), noté au moment où il se produit. Plusieurs lignes par plan si plusieurs actions. Pas de silence pendant qu'une action se déroule.
 
 Contraintes de faisabilité (tout sera de la 3D procédurale générée par du code) : maquettes mécaniques, électriques ou abstraites stylisées, schémas animés, flux, étiquettes. Pas de photos, pas de visages ni de personnages réalistes (une main très simple est possible), pas d'eau ni de foule réalistes. Nomme uniquement des objets et des effets qui entrent dans le style imposé (voir « STYLE VISUEL » en bas : tu dois le connaître pour écrire des beats réalisables et fidèles). Aucun logo, aucune marque réelle : des étiquettes neutres.
 
@@ -149,7 +193,8 @@ Contraintes de faisabilité (tout sera de la 3D procédurale générée par du c
 
 ## 6. La bible du projet
 Avant le premier chapitre, écris un bloc `[[BIBLE]] … [[/BIBLE]]` (80 lignes maximum) que **tous** les chapitres partageront :
-- **Décor** (identique d'un chapitre à l'autre) : **à inventer selon le sujet** (cuisine, garage, jardin, laboratoire, studio…), jamais l'atelier des références de style (mur perforé avec outils, tapis bleu quadrillé, écran au fond). Surface de pose, fond, éclairage, éléments d'échelle, matières et couleurs.
+- **Ambiance sonore** (une ligne par décor, identique d'un chapitre à l'autre sauf changement de lieu ou d'heure) : le fond sonore naturel du lieu (jardin : oiseaux et vent léger ; nuit : grillons ; forêt ; pluie ; ruisseau ; mer…).
+- **Décor** (identique d'un chapitre à l'autre) : **à inventer selon le sujet** (cuisine, garage, jardin, laboratoire, studio…), jamais l'atelier des références de style (mur perforé avec outils, tapis bleu quadrillé, écran au fond). Surface de pose, fond, éclairage, éléments d'échelle, matières et couleurs. **Si le sujet se passe dans un lieu réel (maison, jardin, cabane, chantier…) : décris un vrai monde complet et apaisant** (maison, jardin, arbres, montagnes ou collines au loin, champs ou terrains vides, lumière douce), bien fourni en détails de vie (plusieurs arbres, herbe, fleurs, clôture, chemin, objets posés) : bâtiment entier et fermé (jamais coupé en deux ni sans façade), sol qui continue jusqu'à l'horizon, vrai ciel, arbres, clôture, chemin. **Jamais un morceau de terrain, un socle ou une maquette qui flotte dans le ciel ou le vide.** Pour montrer un intérieur ou une partie enterrée : porte ouverte et pièce complète, ou tranchée dans le sol, ou zoom sur l'objet.
 - **Palette du projet** : couleur dominante, couleur d'accent complémentaire, neutres, couleur de surbrillance.
 - **Objets récurrents** : pour chacun, nom français exact, rôle, pièces, matières, couleurs, taille relative, repères de sens (rotation, polarité, flux).
 - **Code couleur des notions** (par exemple énergie, chaleur, force, signal : une couleur chacune), utilisé pour les flux, les contours et les mots-clés colorés des sous-titres.
@@ -206,7 +251,12 @@ Le marqueur de chapitre tient sur une ligne : `[[id | titre | durée visée en s
 - L'accroche montre ce qui est fascinant (pas un avertissement) ; le système fait quelque chose avant 20 % de la durée ; chaque nouvelle pièce naît d'une limite fonctionnelle du système, jamais d'une précaution, d'un prérequis ou d'une erreur à corriger ; au plus une phrase de précaution dans toute la vidéo ; les transitions entre chapitres sont naturelles (pas de faux suspense) ; le dernier chapitre boucle sur l'accroche. Aucun interdit du §2.
 {{/SHORT}}
 {{#LONG}}
+{{#EXPLIC}}
 - L'ouverture suit le §2 ter (A) dans l'ordre ; un seul parcours est suivi du début à la fin ; chaque chapitre commence par la question ou le problème laissé par le précédent ; l'histoire vraie promise à l'ouverture est racontée et reliée au fonctionnement ; la fin boucle sur l'ouverture ; les phrases font 10 à 13 mots en moyenne ; un chiffre concret revient toutes les 15 à 20 secondes ; chaque chapitre n'introduit qu'une ou deux notions nouvelles ; chaque terme technique est nommé après l'image, une seule fois.
+{{/EXPLIC}}
+{{#INSTALL}}
+- L'ouverture suit le §2 ter (A) ; chaque chapitre est une étape du chantier, dans l'ordre ; les caractéristiques du matériel sont dites une fois ; un seul calcul chiffré, avec un seul exemple ; aucune histoire vraie, idée reçue, comparaison de lieux ou explication du fonctionnement interne ; les transitions sont variées (au plus une question sur trois) ; une notion nouvelle par chapitre ; la fin montre le résultat allumé.
+{{/INSTALL}}
 {{/LONG}}
 - Les règles du §2 bis sont respectées : connecteurs limités, aucune formule toute faite répétée, rythme irrégulier, détails concrets ; aucune phrase ne pourrait figurer dans n'importe quelle autre vidéo.
 - Chaque phrase de voix est couverte par un beat ; chaque ancre est recopiée à l'identique et dans l'ordre. Le niveau de détail demandé (NORMAL ou MAXIMUM) est respecté.

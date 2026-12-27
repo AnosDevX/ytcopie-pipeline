@@ -236,7 +236,7 @@ async def main():
             browser, page = await open_page(pw, url, args.headed, ss)
             if not warned[0]:
                 warned[0] = True
-                gpu = await page.evaluate("window.api.gpu")
+                gpu = str(await page.evaluate("window.api.gpu"))
                 print("Moteur graphique :", gpu)
                 if any(w in gpu for w in ("SwiftShader", "llvmpipe", "Basic Render")):
                     print("  ! Rendu LOGICIEL (lent). Essayer --headed ou mettre à jour le pilote GPU.")

@@ -18,7 +18,7 @@ Une **maquette soignée posée dans un décor choisi pour le sujet** : objets 3D
 4. **Câbles et tuyaux réels** : `TubeGeometry` le long d'une courbe qui part d'une vraie borne et arrive à une vraie borne, avec des boucles naturelles (jamais une ligne droite raide). Rouge = +, noir = −.
 5. **Étiquettes et marquages** : textures Canvas2D nettes (plaque « 12 V », barres de charge vertes, flèches, numéros, petites inscriptions) collées sur les objets, en français ou neutres.
 6. **Formes un peu irrégulières, dessinées à la main** : pales facettées en « cristal », ailettes légèrement différentes les unes des autres, silhouettes avec des plans francs plutôt que des courbes parfaites. Ça donne le côté illustré.
-7. **Coupes et ouvertures** : pour expliquer l'intérieur, **ouvre l'objet en coupe** (une moitié de capot retirée, bord de coupe d'épaisseur visible) plutôt que de le rendre transparent. Les pièces mobiles apparaissent à l'intérieur.
+7. **Coupes et ouvertures** (petits objets et pièces seulement, jamais un bâtiment : voir §5) : pour expliquer l'intérieur, **ouvre l'objet en coupe** (une moitié de capot retirée, bord de coupe d'épaisseur visible) plutôt que de le rendre transparent. Les pièces mobiles apparaissent à l'intérieur.
 8. **Échelle crédible** : objets posés sur la surface du décor avec une ombre de contact, de vraies proportions, et quelques petits éléments d'échelle propres au décor choisi.
 9. **Zoom matière** : pour un détail clé, une caméra macro montre l'objet en très gros plan (une pale creuse avec ses canaux, une soudure, une vis), avec le même niveau de finition.
 
@@ -57,12 +57,22 @@ Ce qu'il faut garder de la référence, c'est la **qualité** des couleurs, pas 
 | Flammes | jaune #FFD23A → orange #FF8A1F → rouge #E8431A, en couches nettes |
 
 ## 5. Décor
-Le décor est **à inventer pour chaque sujet et chaque projet**, et il doit être **différent de celui des vidéos de référence**. Il sert l'histoire : une cuisine pour un four, un garage, un toit ou un jardin, un laboratoire, un intérieur, un chantier, un studio sur fond uni en dégradé, un diorama miniature…
+Le décor est **à inventer pour chaque sujet et chaque projet**, et il doit être **différent de celui des vidéos de référence**. Il sert l'histoire : une cuisine pour un four, un garage, un toit ou un jardin, un laboratoire, un intérieur, un chantier, un studio sur fond uni en dégradé, un diorama miniature (seulement pour un objet seul, jamais pour un bâtiment ou un lieu réel : voir ci-dessous)…
 - Défini **une seule fois** dans la bible (surface de pose, fond, éclairage, quelques éléments d'échelle), puis **identique dans tous les chapitres**.
 - Simple et lisible : une **surface de pose** qui reçoit l'ombre de contact des objets et donne l'échelle, un fond plus calme que les objets, quelques éléments de vie discrets qui ne volent jamais la vedette à l'objet expliqué.
 - Même finition que les objets (contours, matières, couleurs franches), pour que tout appartienne au même monde.
 - **Interdit de recopier le décor d'une image de référence** (atelier, mur d'outils, tapis quadrillé, écran au fond…) : ces éléments appartiennent à un autre créateur. Invente le décor du sujet.
 - Si le sujet n'a pas de lieu naturel (espace, océan, schéma abstrait), garde le même langage visuel : décor épuré, formes franches, mêmes contours, couleurs saturées.
+
+### Sujets qui se passent dans un lieu réel (maison, jardin, cabane, rue, chantier, cour…)
+Quand le sujet est une installation dans un vrai endroit, **le monde est réel et complet, pas une maquette flottante** :
+- **Bâtiments entiers et fermés** : une maison, une cabane ou un abri a ses quatre murs, son toit, ses portes et ses fenêtres. **Ne coupe JAMAIS un bâtiment en deux ni ne lui retire une façade ou un pan de mur.** Pour montrer l'intérieur, la caméra entre par une porte ou une fenêtre ouverte et montre une vraie pièce complète, ou bien on montre l'intérieur dans une scène à part (une pièce entière).
+- **Un vrai sol qui continue jusqu'à l'horizon** : herbe, terre, gravier, dalle, chemin, avec des textures et des variations. **Jamais un morceau de terrain, un socle, un plateau ou une île qui flotte** dans le vide ou dans le ciel, jamais de bord de terrain visible.
+- **Une scène apaisante, agréable à regarder** : pour une maison isolée, on voit la maison, son jardin, des arbres, des **montagnes ou des collines au loin**, des champs ou des terrains vides, un chemin, une lumière douce (matin clair ou fin d'après-midi dorée), un ciel calme. Des couleurs naturelles et harmonieuses, sans rien de chargé ni d'agressif, et du calme autour de l'objet expliqué.
+- **Une scène bien fournie et réaliste** : jamais de grandes surfaces vides près de la maison. Plusieurs sortes d'arbres de tailles différentes (et des buissons), de l'herbe avec des touffes, des fleurs et des zones de terre, un potager ou des plates-bandes, une clôture, un portail, un chemin de gravier, quelques objets de vie posés (arrosoir, brouette, outils, tas de bois, chaise), des détails d'animation légers (herbe et feuilles qui bougent, oiseaux, nuages qui avancent, fumée). Les proportions, les matières (tuiles, bois, pierre, crépi, métal) et les variations de couleur sont celles de la vraie vie : rien de répété à l'identique, rien de parfaitement lisse.
+- **Un vrai ciel et un vrai paysage derrière** : horizon, nuages, soleil ou lumière du jour, arbres, haie ou clôture, une route ou un voisin au loin. La lumière vient du ciel, les ombres tombent sur le sol.
+- **Les détails sous terre ou à l'intérieur d'un objet** (une cuve enterrée, un tuyau, l'intérieur d'un boîtier) se montrent par un zoom caméra sur l'objet, ou par une **tranchée ouverte dans le sol** qui reste entourée de vrai terrain. La coupe (§2, point 7) ne s'applique qu'aux **petits objets et aux pièces** (un filtre, une pompe, un boîtier), jamais à un bâtiment ou au paysage.
+- **Échelle réelle** : une porte à taille d'homme, un arbre plus haut que la maison, de l'herbe, des pierres, des outils posés. La caméra se déplace dans ce monde (travelling, grue, passage d'un point de vue à l'autre) au lieu de tourner autour d'un objet posé.
 
 ## 6. Flux et effets (stylisés, jamais réalistes)
 - Air, eau, courant, signal : **rubans blancs courbes** à bouts effilés (`TubeGeometry` aplati ou ruban en spirale), qui glissent et tournent autour de l'objet. Ils traversent et enroulent les pièces.
@@ -104,6 +114,7 @@ Pour chaque image de contrôle, vérifie :
 - [ ] Les objets ont des contours encrés, des chanfreins, des vis/rivets/étiquettes visibles.
 - [ ] Au moins un reflet blanc dessiné sur chaque surface lisse principale.
 - [ ] La palette est saturée, avec une dominante, un accent complémentaire et un décor plus calme que les objets.
+- [ ] Pour un lieu réel (maison, jardin, cabane…) : bâtiment entier et fermé, sol continu jusqu'à l'horizon, vrai ciel, aucun morceau de terrain ni bâtiment coupé qui flotte.
 - [ ] Le décor est adapté au sujet, identique d'un chapitre à l'autre, et ne reprend PAS celui des références (mur perforé, tapis bleu quadrillé, outils au mur, écran au fond).
 - [ ] Aucune forme nue (cube, cylindre, sphère sans détail) ni surface sans épaisseur.
 - [ ] Aucune marque, aucun logo ni texte repris des références de style.

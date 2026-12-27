@@ -161,6 +161,8 @@ def build_sfx():
              "lock": (lock, 0.9, 0.0), "tap": (tap, 0.9, 0.0), "radio": (radio, 0.45, 0.0), "pulse": (pulse, 0.5, 0.0),
              "packet": (packet, 0.35, 0.0), "rise": (rise, 0.5, 0.0), "mlo": (mlo, 0.5, 0.0), "chime": (chime, 0.6, 0.0)}
     for kind, at in T["sfx"]:
+        if kind not in kinds:
+            continue   # son naturel : gere par sounds.py
         make, gain, offset = kinds[kind]
         add(make(), at + offset, gain)
     for a, b in T["hum"]:
@@ -196,20 +198,27 @@ def block_rms(x, size):
 
 def mix():
     voice = read_voice()
-    sfx = build_sfx()
+    sfx, beds = build_sfx(), None
+    try:
+        import sounds   # bruitages naturels et ambiances (sounds.py)
+        sfx, beds = sounds.merge(sfx, T, N)
+    except ImportError:
+        pass
     size = int(0.02 * SR)
     v = block_rms(voice, size)
     speaking = v > max(10 ** (-42 / 20), 0.08 * v.max())
     voice_level = np.sqrt((v[speaking] ** 2).mean())
     s = block_rms(sfx.mean(axis=1), size)
     active = s[s > 0.02 * s.max()]
-    loud = np.percentile(active, 90)  # niveau des événements
+    loud = np.percentile(active, 90) if len(active) else 1.0  # niveau des événements
     sfx *= voice_level * 10 ** (-SFX_BELOW_VOICE_DB / 20) / loud
     # ducking : -4 dB pendant la parole (attaque/relâche lissées)
     gain = np.where(speaking, 10 ** (-DUCK_DB / 20), 1.0)
     gain = np.convolve(np.pad(gain, 6, mode="edge"), np.ones(13) / 13, mode="valid")
     gain = np.interp(np.arange(N), np.arange(len(gain)) * size + size / 2, gain)
     sfx *= gain[:, None]
+    if beds is not None:   # ambiances continues (oiseaux, vent, pluie…) : sous la voix, en dessous des bruitages
+        sfx += beds * voice_level * 10 ** (-sounds.BED_DB / 20) * gain[:, None]
     out = sfx + voice[:, None]
     peak = np.abs(out).max()
     if peak > 0.98:

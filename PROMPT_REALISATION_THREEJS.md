@@ -18,7 +18,7 @@ Tu es à la fois directeur technique, expert du sujet traité et réalisateur 3D
 - `visual_guide.md` : durée à respecter (= celle de `voice.mp3`) et tableau des sous-titres.
 {{/SUJET}}
 - `style/STYLE.md` (+ `style/ref/*.jpg` s'il y en a) : **le style visuel imposé** (fabrication des objets, contours, couleurs, décor, caméra, textes, dynamisme). **Lis-le en entier avant de coder et applique-le à tout.** Il prime sur le look de toute image d'origine.
-- `kit_base/` : le **harnais de rendu prêt à l'emploi** (`render_frames.py`, `assemble.py`, `index.html`, `vendor/`). Ne le réécris pas (voir §4).
+- `kit_base/` : le **harnais de rendu prêt à l'emploi** (`render_frames.py`, `assemble.py`, `index.html`, `vendor/`) **et la bibliothèque `kit_base/js/kitlib.js`** (monde complet, maison, jardin, arbres, ciel, pièces techniques, caméra, animation, sous-titres) avec son guide **`kit_base/kitlib.md`**. **Lis `kitlib.md` en premier** : il te fait gagner l'essentiel du travail. Ne réécris rien de tout cela (voir §3 bis et §4).
 - `FORMAT_VERTICAL.md` : présent seulement pour un Short. **S'il existe, il prime sur toute mention de 1920×1080 ci-dessous : tout est en 1080×1920, composé nativement en 9:16, rien de coupé.**
 
 ## 2. Avant d'écrire du code
@@ -38,6 +38,13 @@ Tu es à la fois directeur technique, expert du sujet traité et réalisateur 3D
 6. Rigueur : les valeurs affichées sont celles de ÉCRAN et EXPLICATION. Si tu vois une incohérence évidente (sens de rotation contradictoire, chiffre faux), corrige-la et signale-la dans `README.md` (« À confirmer »).
 {{/SUJET}}
 
+## 3 bis. Travaille avec la bibliothèque, écris le minimum
+Ton temps est limité : **ne recode pas ce que `kitlib.js` fournit déjà** (sol, ciel, collines, montagnes, arbres, maison, clôture, chemin, cuve, pompe, filtre, tuyaux, panneaux, batteries, caméra, easing, sous-titres, matériaux et contours). Importe-la (`import * as L from './kitlib.js'`) **et le catalogue de pièces réglables `import * as P from './parts.js'`** (planches, poutres, murs détaillés avec ouvertures, toits, barres et profilés métalliques, tuyaux et raccords, arbres de forêt et de jardin, tasse, seau, caisse, table, outils… avec taille, couleur et matière en options), puis assemble ta scène avec leurs fonctions : pour construire un objet qui n'existe pas, combine ces pièces. Ensuite :
+- **Ce que le sujet exige en plus**, tu le codes toi-même dans `js/components_3d.js`, avec les mêmes briques (`box`, `cyl`, `ball`, `cone`, `tube`, `mesh`, `toon`, `label`, `screwRow`…) pour garder le même rendu et le même niveau de finition. Une pièce propre au sujet doit être **aussi détaillée** que celles de la bibliothèque (chanfreins, vis, étiquettes, matières).
+- Écris d'abord `timeline.js` en entier (monde, objets, caméra, animations), lance **un seul** `--stills` sur quelques instants clés, corrige, puis livre. Pas de refonte : évite de réécrire ce qui marche.
+- Tu peux **ajuster la bibliothèque** si une fonction ne convient pas (paramètres) ou **l'étendre** dans `components_3d.js` ; ne modifie pas `kitlib.js` lui-même (il est remplacé par le pipeline).
+- `renderAtTime(t)` renvoie par `createScene` : `gpu` est une **chaîne de caractères** (`st.gpu`), jamais un booléen.
+
 ## 3. Qualité visuelle (anti-simplification)
 - **Applique `style/STYLE.md`** (objets assemblés de pièces détaillées, contours encrés, reflets dessinés, palette saturée propre au projet, décor adapté au sujet : jamais l'atelier des images de style). Là où ce paragraphe parle de PBR réaliste, `STYLE.md` l'emporte (rendu toon soigné). Passe la checklist du §9 de `STYLE.md` sur tes `--stills`.
 - Interdit : rendu « flat-3D générique » et objets réduits à des cubes/cylindres nus. Modélise chaque élément avec détail : chanfreins (`ExtrudeGeometry` + bevel), profils tournés (`LatheGeometry`), tubes/fils (`TubeGeometry`), textures procédurales Canvas2D nettes (sérigraphie, marquages, étiquettes), matériaux PBR (`MeshStandardMaterial` / `MeshPhysicalMaterial`, metalness/roughness réalistes), éclairage 3 points, ombres douces.
@@ -48,14 +55,25 @@ Tu es à la fois directeur technique, expert du sujet traité et réalisateur 3D
 Le kit livré est un dossier (zippé) qui contient, **à sa racine** :
 - `index.html`, `render_frames.py`, `assemble.py`, `vendor/` : **copie-les tels quels depuis `kit_base/`** (rendu rapide : plusieurs navigateurs en parallèle, images envoyées directement à ffmpeg ; c'est l'utilisateur qui le lance, pas toi). Seule exception : en vertical, règle-les en 1080×1920 comme l'explique `FORMAT_VERTICAL.md`.
 - `js/timeline.js` : **ton travail principal.** Il exporte `async function createScene(output)` qui reçoit un `<canvas>`, et retourne `{ renderAtTime(t), duration, fps, gpu }`. `renderAtTime(t)` est une **fonction pure du temps `t` en secondes** (0 → durée de `voice.mp3`) : interdits `Date.now()`, `performance.now()`, accumulateurs `dt`, `Math.random()` non seedé. À `t` donné, caméra, objets, ondes et HUD sont 100 % reproductibles. Dessine la scène Three.js dans un canvas WebGL puis recopie-la dans `output` (2D) avec le HUD par-dessus ; `output.width/height` = résolution cible (`const W = 1920, H = 1080`, ou `1080, 1920` en vertical). Polices : `vendor/fonts/hand.woff2` et `mono.woff2` (chargées par `FontFace`), ou système.
-- `js/components_3d.js` : tes composants 3D procéduraux réutilisables.
-- `timing.json` : `{ "duration": <s>, "fps": 30, "cues": [[début,fin], …], "scenes": [[nom, début], …], "sfx": [[type, instant], …], "hum": [[début,fin], …] }`. `cues[i]` = bloc n°i+1 de `subtitles.srt` (en secondes) ; `duration` = durée exacte de `voice.mp3`. `sfx` utilise les types connus de `assemble.py` (whoosh, beep, click, lock, tap, radio, pulse, packet, rise, mlo, chime) ; tu peux en ajouter en écrivant la fonction de synthèse dans `assemble.py`. `hum` = plages de bourdonnement de fond (peut être `[]`).
+- `js/kitlib.js` et `js/parts.js` : **copie-les tels quels depuis `kit_base/js/`** (ne les modifie pas). `js/components_3d.js` : seulement les composants 3D propres à ce sujet que la bibliothèque n'a pas.
+- `timing.json` : `{ "duration": <s>, "fps": 30, "cues": [[début,fin], …], "scenes": [[nom, début], …], "sfx": [[type, instant], …], "amb": [[type, début, fin], …], "hum": [[début,fin], …] }`. `cues[i]` = bloc n°i+1 de `subtitles.srt` (en secondes) ; `duration` = durée exacte de `voice.mp3`. `sfx` = bruitages ponctuels, `amb` = ambiances continues : types listés au §5 (ils viennent de `assemble.py` et `sounds.py`, ne les modifie pas). `hum` = plages de bourdonnement de fond (peut être `[]`).
 - `assets/voice.mp3` (**copie octet pour octet** de `voice.mp3` du packet : le pipeline la compare) et `assets/subtitles.srt`.
 - `README.md` : durée, résolution, commandes, précisions affichées à l'écran, points « À confirmer ».
 Pas de `out/` dans le zip.
 
 ## 5. Sons
-La piste SFX est générée par `assemble.py` à partir de `timing.json` et mixée sous la voix (voix prioritaire, ducking léger, −12 LUFS). Place des SFX discrets et justifiés sur les événements clés du storyboard.
+La piste sonore est générée par `assemble.py` (et `sounds.py`) à partir de `timing.json`, mixée sous la voix (voix prioritaire, ducking léger, −12 LUFS). **Une vidéo muette en dehors de la voix paraît vide : le son doit accompagner l'image en permanence, et il doit être NATUREL** (le bruit réel de ce qu'on voit), pas seulement des « bips » sur les mots mis en couleur.
+
+Reprends d'abord toutes les lignes **SON** et **Ambiance sonore** du storyboard, puis complète selon les règles ci-dessous.
+
+**1. Une ambiance du début à la fin** (`"amb"`), choisie selon le décor et changée quand le lieu ou l'heure change (fondu automatique) : `garden` (jardin, maison à la campagne : oiseaux + vent léger), `forest`, `night` (grillons), `wind`, `birds`, `rain`, `storm`, `stream` (ruisseau), `sea`, `fire`, `crickets`. Exemple : `"amb": [["garden", 0, 40], ["night", 40, 75]]`. Un décor intérieur ou de studio peut n'avoir que `wind` très discret, ou rien si c'est justifié.
+
+**2. Un bruitage pour chaque action visible** (`"sfx"`), à l'instant exact où elle se produit à l'écran : en moyenne **un son toutes les 1,5 à 3 secondes**, jamais de longue plage muette pendant que quelque chose bouge. Types naturels :
+- construction : `hammer` (3 coups), `hit` (un coup métal), `knock` (toc-toc bois), `saw`, `drill` (perceuse), `ratchet` (cliquet/vissage), `dig` (pelle), `thud` (objet lourd posé), `clank` (métal qui cogne), `clink` (petit tintement métal), `snap` (brindille/clip), `door`, `creak` (grincement), `valve` (robinet qu'on tourne), `motor` (démarrage d'une pompe/moteur) ;
+- eau : `pour` (verser, remplissage), `splash`, `drip` (goutte), `bubbles` ;
+- extérieur : `step`/`steps` (pas sur gravier), `rustle` (feuillage), `gust` (rafale, à placer un peu avant l'image), `thunder`, `bird` (un oiseau précis) ;
+- interface et énergie : `whoosh` (déplacement de caméra ou d'objet), `click`, `lock`, `tap`, `beep`, `pulse`, `rise`, `chime`, `radio`, `packet`, `mlo`.
+Règles : **le bruit doit correspondre à la matière** (planche = `knock`/`hammer`, tuyau métal = `clank`/`clink`, eau = `pour`/`drip`/`splash`, terre = `dig`) ; **varie les types** et n'utilise pas deux fois de suite le même son au même endroit ; les sons « interface » (`beep`, `chime`, `pulse`…) sont réservés aux mots/chiffres mis en évidence et aux écrans, jamais à une action physique ; une apparition d'objet = `whoosh` ou `thud` selon qu'il glisse ou tombe ; une transition de scène = `whoosh` ; un résultat qui marche (lumière, eau qui coule, moteur) = `motor`, `pour` ou `chime`.
 
 ## 6. Vérifications (SANS rendre la vidéo complète)
 **Ne rends PAS la vidéo entière et ne lance pas `assemble.py` complet : le rendu final se fait sur l'ordinateur de l'utilisateur, avec son pipeline.** Ça te ferait perdre un temps considérable. Tu vérifies seulement avec des essais légers :
@@ -74,7 +92,7 @@ Dans l'objet renvoyé par `createScene(canvas)`, ajoute une méthode **`renderTh
 
 **Détail MAXIMAL : c'est une seule image, donc elle doit être bien plus riche et plus précise que n'importe quelle image de la vidéo.** Tu n'as aucune contrainte de temps de rendu ni de nombre de polygones :
 - Construis les objets en entier et avec précision (toutes les pièces, vis, chanfreins, câbles, étiquettes, matières, reflets dessinés), au plus haut niveau de `style/STYLE.md`, et pousse-le plus loin. Crée de nouveaux objets si ton idée l'exige, sans te limiter à ceux de la vidéo.
-- Un décor complet et soigné (pas un fond uni ni un sol vide) : plans avant et arrière, profondeur de champ, ombres de contact, lumière dirigée, petits détails de vie (objets posés, particules, poussières, étincelles selon le sujet).
+- Un décor complet et soigné (pas un fond uni ni un sol vide ; pour un lieu réel : vrai sol jusqu'à l'horizon, vrai ciel, bâtiment entier, rien qui flotte) : plans avant et arrière, profondeur de champ, ombres de contact, lumière dirigée, petits détails de vie (objets posés, particules, poussières, étincelles selon le sujet).
 - Un sujet « héros » grand, net, immédiatement compréhensible, qui occupe au moins la moitié de l'image ; une seule idée forte, un regard guidé (flèche, contour vert, gros plan, comparaison avant/après, élément surprenant).
 - Fort contraste, couleurs saturées et propres, rien d'aplati ni de « schéma » : l'image doit ressembler à une vraie illustration 3D finie.
 - **Texte** : 2 à 4 mots, très gros (hauteur de lettre ≥ 9 % de l'image en vertical, ≥ 14 % en horizontal), blanc et jaune avec gros contour sombre, lisible en tout petit. En vertical : texte dans le tiers haut, jamais sur les bords. En horizontal : texte à gauche, sujet à droite. Accents corrects.
